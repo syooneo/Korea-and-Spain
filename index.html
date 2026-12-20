@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION SOCIETY : 작은 행동으로 바꾸는 우리 사회</title>
+<style>
+  @font-face {
+    font-family: 'DungGeunMo';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root {
+    --wood-edge: #3d2415;
+    --wood-dark: #5e351a;
+    --wood-mid: #8f5228;
+    --wood-light: #ce8748;
+    --wood-hi: #eab276;
+    --parchment: #fae8c8;
+    --parchment-mid: #f2d5a4;
+    --parchment-dark: #dfb980;
+    --ink: #2c1810;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: #140e0a;
+    color: var(--ink);
+    font-family: 'DungGeunMo', 'Malgun Gothic', monospace, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #game-wrapper {
+    position: relative;
+    width: 100vw;
+    max-width: 1120px;
+    aspect-ratio: 16 / 9;
+    max-height: 100vh;
+    background: #0d0907;
+    border: 6px solid var(--wood-edge);
+    border-radius: 6px;
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.88),
+      0 0 0 3px var(--wood-light) inset,
+      0 0 0 6px var(--wood-dark) inset;
+    overflow: hidden;
+  }
+
+  canvas#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  /* Stardew-style Wooden Top HUD */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 46px;
+    background: linear-gradient(180deg, #733f1d 0%, #4f2a12 100%);
+    border-bottom: 4px solid var(--wood-edge);
+    box-shadow: inset 0 2px 0 var(--wood-light), 0 3px 0 rgba(0,0,0,0.35);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    color: #fff6e0;
+    font-size: 13px;
+    z-index: 20;
+  }
+
+  .hud-left, .hud-right { display: flex; align-items: center; gap: 8px; }
+
+  .hud-badge {
+    background: rgba(34, 17, 7, 0.58);
+    border: 2px solid var(--wood-light);
+    border-radius: 4px;
+    padding: 4px 9px;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .hud-badge.kr { border-color: #6bb5ff; color: #d6ecff; }
+  .hud-badge.es { border-color: #ff8a7a; color: #ffe0db; }
+  .hud-badge.timer { border-color: #ffd54f; color: #fff8c4; background: rgba(180, 110, 15, 0.45); }
+  .hud-badge.timer.danger {
+    border-color: #ff6b6b; color: #fff; background: rgba(200, 35, 35, 0.82);
+    animation: pulse 0.55s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  /* Beveled Pixel Buttons */
+  .px-btn {
+    font-family: 'DungGeunMo', 'Malgun Gothic', sans-serif;
+    background: linear-gradient(180deg, #fff3d6 0%, #f0cfa0 100%);
+    color: var(--ink);
+    border: 3px solid var(--wood-edge);
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-edge), inset 0 2px 0 #fffdf7, inset 0 -2px 0 #d4a66a;
+    transition: transform 0.06s, filter 0.12s;
+    font-size: 14px;
+  }
+  .px-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .px-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-edge), inset 0 2px 0 #d4a66a; }
+  .px-btn.primary {
+    background: linear-gradient(180deg, #ffd166 0%, #e59829 100%);
+    box-shadow: 0 3px 0 var(--wood-edge), inset 0 2px 0 #fff0b3, inset 0 -2px 0 #b87114;
+  }
+  .px-btn.green {
+    background: linear-gradient(180deg, #66bb6a 0%, #388e3c 100%); color: #fff;
+    box-shadow: 0 3px 0 var(--wood-edge), inset 0 2px 0 #a5d6a7, inset 0 -2px 0 #256029;
+  }
+  .px-btn.blue {
+    background: linear-gradient(180deg, #4fa3f7 0%, #246eb9 100%); color: #fff;
+    box-shadow: 0 3px 0 var(--wood-edge), inset 0 2px 0 #99ccff, inset 0 -2px 0 #194b80;
+  }
+  .px-btn.red {
+    background: linear-gradient(180deg, #ef5350 0%, #c62828 100%); color: #fff;
+    box-shadow: 0 3px 0 var(--wood-edge), inset 0 2px 0 #ff9e9c, inset 0 -2px 0 #8e1818;
+  }
+  .px-btn.sm { padding: 4px 10px; font-size: 12px; border-width: 2px; box-shadow: 0 2px 0 var(--wood-edge); }
+
+  #ui-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 15;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+
+  .overlay-backdrop {
+    pointer-events: auto; position: absolute; inset: 0;
+    background: rgba(16, 10, 6, 0.62);
+    display: flex; justify-content: center; align-items: center; padding: 16px;
+  }
+
+  .overlay-card {
+    pointer-events: auto;
+    background: var(--parchment);
+    border: 4px solid var(--wood-edge);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65), inset 0 0 0 3px var(--wood-light), inset 0 0 0 6px var(--parchment-dark);
+    padding: 20px 26px; max-width: 92%; max-height: 88%; overflow-y: auto; color: var(--ink);
+  }
+
+  .title-box {
+    pointer-events: auto; text-align: center;
+    background: rgba(250, 232, 200, 0.94);
+    border: 5px solid var(--wood-edge); border-radius: 8px; padding: 22px 34px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55), inset 0 0 0 3px var(--wood-light), inset 0 0 0 6px var(--parchment-dark);
+    max-width: 560px;
+  }
+  .title-main {
+    font-size: 40px; letter-spacing: 2px; color: #4d260f;
+    text-shadow: 3px 3px 0 #f6b94c, -1px -1px 0 #fff7e0; margin: 0; line-height: 1.1;
+  }
+  .title-sub { font-size: 16px; color: #7c421c; margin: 8px 0 18px; }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .dialog-bar {
+    pointer-events: auto; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 88%; background: rgba(250, 232, 200, 0.96);
+    border: 4px solid var(--wood-edge); border-radius: 6px; padding: 15px 20px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55), inset 0 0 0 3px var(--wood-light), inset 0 0 0 5px var(--parchment-dark);
+  }
+  .dialog-speaker {
+    display: inline-block; background: var(--wood-dark); color: #fff6e0;
+    border: 2px solid var(--wood-edge); font-size: 12px; padding: 3px 10px;
+    border-radius: 4px; margin-bottom: 8px;
+  }
+  .dialog-text { font-size: 15px; line-height: 1.6; margin: 0 0 10px; }
+
+  /* Stage 3 UI */
+  .s3-panel {
+    pointer-events: auto; position: absolute; top: 54px; bottom: 10px; left: 14px; right: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .s3-students { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; }
+  .s3-card {
+    background: rgba(250, 232, 200, 0.95); border: 3px solid var(--wood-edge); border-radius: 6px;
+    box-shadow: inset 0 0 0 2px var(--wood-light); padding: 10px;
+    display: flex; flex-direction: column; justify-content: space-between; font-size: 12px;
+  }
+  .s3-bubble {
+    background: #fffdf7; border: 2px solid #b58d5a; border-radius: 6px;
+    padding: 8px; font-size: 12.5px; line-height: 1.4; margin: 6px 0;
+  }
+  .s3-resources {
+    background: rgba(77, 40, 17, 0.96); border: 3px solid var(--wood-edge);
+    box-shadow: inset 0 0 0 2px var(--wood-light); border-radius: 6px;
+    padding: 10px 14px; color: #fff6e0; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .res-chip {
+    font-family: 'DungGeunMo', sans-serif; background: var(--parchment); color: var(--ink);
+    border: 2px solid var(--wood-edge); border-radius: 4px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .res-chip.selected { background: #ffd166; border-color: #fff; transform: translateY(-2px); }
+
+  /* Stage 4 UI */
+  .s4-board {
+    pointer-events: auto; position: absolute; top: 56px; left: 20px; right: 20px; bottom: 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s4-profile {
+    background: rgba(250, 232, 200, 0.95); border: 3px solid var(--wood-edge);
+    box-shadow: inset 0 0 0 2px var(--wood-light); border-radius: 6px;
+    padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .s4-jobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 10px 0; flex: 1; align-items: center; }
+  .job-card {
+    background: rgba(250, 232, 200, 0.96); border: 3px solid var(--wood-edge);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4), inset 0 0 0 2px var(--wood-light);
+    border-radius: 6px; padding: 12px; display: flex; flex-direction: column;
+    justify-content: space-between; height: 225px;
+  }
+  .job-card.match { border-color: #2e7d32; }
+  .job-timer-bar { height: 8px; background: #d9c29c; border: 1px solid var(--wood-edge); border-radius: 2px; overflow: hidden; margin: 6px 0; }
+  .job-timer-fill { height: 100%; background: #e67e22; transition: width 0.1s linear; }
+  .s4-log {
+    background: rgba(58, 31, 13, 0.94); color: #fff6e0; border: 3px solid var(--wood-edge);
+    box-shadow: inset 0 0 0 2px var(--wood-light); border-radius: 6px;
+    padding: 8px 14px; font-size: 13px; min-height: 40px; display: flex; align-items: center;
+  }
+
+  /* Stage 6 Controls */
+  .s6-controls {
+    pointer-events: auto; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(77, 40, 17, 0.96); border: 3px solid var(--wood-edge);
+    box-shadow: inset 0 0 0 2px var(--wood-light); border-radius: 6px;
+    padding: 8px 14px; display: flex; align-items: center; gap: 10px; color: #fff6e0; font-size: 13px;
+  }
+
+  .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .report-item { background: #fff9eb; border: 2px solid var(--wood-light); border-radius: 6px; padding: 10px; font-size: 12.5px; line-height: 1.5; }
+  .report-item h4 { margin: 0 0 5px; font-size: 13px; color: var(--wood-dark); }
+  .quote-banner {
+    background: var(--wood-dark); color: #fff3b0; border: 2px solid var(--wood-edge);
+    padding: 10px 14px; border-radius: 6px; font-size: 15px; text-align: center; margin: 10px 0;
+  }
+  .world-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  .world-box { background: #fff9eb; border: 3px solid var(--wood-edge); border-radius: 6px; padding: 12px; }
+  .stage-btn-row { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .stage-row-btn { display: flex; justify-content: space-between; align-items: center; text-align: left; width: 100%; padding: 8px 10px; font-size: 13px; }
+  .badge-clear { background: #388e3c; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 3px; border: 1px solid #1b5e20; }
+  .badge-todo { background: #d7c3a3; color: #5c3a1e; font-size: 11px; padding: 2px 7px; border-radius: 3px; border: 1px solid #9c7a4c; }
+
+  #toast {
+    position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+    background: rgba(58, 31, 13, 0.96); color: #fff3b0; border: 3px solid var(--wood-light);
+    border-radius: 6px; padding: 7px 16px; font-size: 13px; z-index: 30;
+    display: none; pointer-events: none; box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <canvas id="game-canvas" width="960" height="540"></canvas>
+
+  <div id="hud">
+    <div class="hud-left">
+      <span id="hud-world" class="hud-badge kr">KOREA WORLD</span>
+      <span id="hud-stage" class="hud-badge">STAGE 1. 사라지는 이웃</span>
+      <span id="hud-progress" class="hud-badge">진행: 0 / 5</span>
+      <span id="hud-timer" class="hud-badge timer" style="display:none;">남은 시간: 55초</span>
+    </div>
+    <div class="hud-right">
+      <button class="px-btn sm" onclick="Game.openStageSelect()">스테이지 선택</button>
+      <button class="px-btn sm" onclick="Game.goTitle()">홈</button>
+      <button id="btn-mute" class="px-btn sm" onclick="AudioFX.toggleMute()">소리 ON</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="ui-layer"></div>
+</div>
+
+<script>
+/* ============================================================================
+   1. WEB AUDIO API 8-BIT SOUND ENGINE
+   ============================================================================ */
+const AudioFX = {
+  ctx: null, muted: false,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  toggleMute() {
+    this.muted = !this.muted;
+    const btn = document.getElementById('btn-mute');
+    if (btn) btn.textContent = this.muted ? '소리 OFF' : '소리 ON';
+    if (!this.muted) this.play('click');
+  },
+  tone(freq, dur, type = 'square', vol = 0.07, delay = 0) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + dur);
+  },
+  play(name) {
+    if (this.muted) return;
+    switch (name) {
+      case 'click': this.tone(520, 0.05, 'square', 0.05); break;
+      case 'pickup': this.tone(440, 0.07, 'square', 0.06, 0); this.tone(660, 0.1, 'square', 0.06, 0.06); break;
+      case 'deliver': this.tone(523, 0.08, 'triangle', 0.09, 0); this.tone(659, 0.08, 'triangle', 0.09, 0.07); this.tone(784, 0.16, 'triangle', 0.09, 0.14); break;
+      case 'rotate': this.tone(360, 0.05, 'triangle', 0.06); break;
+      case 'water': this.tone(320, 0.07, 'sine', 0.07, 0); this.tone(480, 0.09, 'sine', 0.07, 0.06); break;
+      case 'fail': this.tone(240, 0.14, 'sawtooth', 0.06, 0); this.tone(175, 0.22, 'sawtooth', 0.06, 0.13); break;
+      case 'success':
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, i === 3 ? 0.28 : 0.09, 'square', 0.06, i * 0.09));
+        break;
+      case 'fanfare':
+        [523, 659, 784, 659, 784, 1046].forEach((f, i) => this.tone(f, i === 5 ? 0.45 : 0.12, 'triangle', 0.09, i * 0.12));
+        break;
+    }
+  }
+};
+
+/* ============================================================================
+   2. SAVE DATA & STAGE METADATA
+   ============================================================================ */
+const SAVE_KEY = 'mission_society_save_v3';
+
+const STAGE_INFO = {
+  1: {
+    id: 1, world: 'KR', worldName: 'KOREA WORLD',
+    title: 'STAGE 1. 사라지는 이웃',
+    topic: '사회적 고립',
+    intro: '조용한 한국의 주택가 마을에는 혼자 생활하며 외부와 단절된 이웃들이 살고 있습니다. 주민들을 찾아가 필요한 물건을 확인하고, 왼쪽 테이블에서 물건을 챙겨 전달해 주세요.',
+    controls: '이동: WASD 또는 방향키 | 상호작용: Space / E 또는 마우스 클릭',
+    quote: '작은 관심과 연결이 누군가에게는 큰 힘이 될 수 있습니다.',
+    report: {
+      cause: '1인 가구 증가, 경제적 어려움, 가족·이웃과의 관계 단절 등이 겹치며 사회적 고립이 심화됩니다.',
+      impact: '고립된 개인은 신체적·정신적 건강이 악화되기 쉽고, 위기 상황에서 도움을 받지 못해 고독사 등으로 이어질 수 있습니다.',
+      effort: '이웃의 안부를 묻는 작은 관심과 더불어 지자체의 돌봄 서비스, 지역 커뮤니티 안전망 구축이 필요합니다.'
+    }
+  },
+  2: {
+    id: 2, world: 'KR', worldName: 'KOREA WORLD',
+    title: 'STAGE 2. 모두를 위한 길',
+    topic: '장애인 이동권과 도시 접근성',
+    intro: '서울 도심 주택가에서 휠체어를 타고 [1차 경유지: 지하철 환승 통로]를 거쳐 [최종 목적지: 시립 도서관]까지 이동해야 합니다. 높은 턱, 계단, 공사 펜스, 점검 중인 엘리베이터, 빨간 신호등, 배달 오토바이와 행인을 피해 55초 안에 도착하세요!',
+    controls: '이동: WASD 또는 방향키 | 작동하는 엘리베이터: 앞에서 잠시 대기하거나 Space/E',
+    quote: '이동의 자유는 특별한 혜택이 아니라 모두가 누려야 할 권리입니다.',
+    report: {
+      cause: '도시 인프라가 비장애인 중심으로 설계되어 경사로·엘리베이터·저상버스 등 접근성 시설이 부족하기 때문입니다.',
+      impact: '장애인, 노약자, 유아차 이용자 등이 교육·취업·여가 등 일상적인 사회 참여에서 배제됩니다.',
+      effort: '무장애(배리어프리) 도시 설계 의무화, 대중교통 접근성 확대, 모두를 고려한 보행 환경 개선이 필요합니다.'
+    }
+  },
+  3: {
+    id: 3, world: 'KR', worldName: 'KOREA WORLD',
+    title: 'STAGE 3. 기울어진 출발선',
+    topic: '교육격차',
+    intro: '학교와 지역 교육센터에는 서로 다른 학습 환경에 놓인 4명의 학생이 있습니다. 한정된 예산(100코인)을 모든 학생에게 똑같이 나누기보다, 각 학생의 실제 필요에 맞게 배분해 보세요.',
+    controls: '마우스 클릭으로 지원 자원을 선택한 뒤 학생 카드에 배분하세요.',
+    quote: '출발선이 다른 학생들에게는 서로 다른 지원이 필요할 수 있습니다.',
+    report: {
+      cause: '가정의 경제적 여건, 거주 지역, 디지털 기기 보유 여부, 돌봄 환경의 차이로 학습 기회의 격차가 발생합니다.',
+      impact: '학업 성취도 차이가 진로와 소득 격차로 이어져 세대 간 불평등이 고착될 수 있습니다.',
+      effort: '공교육 강화, 맞춤형 학습 멘토링, 디지털 기기 지원, 지역 방과 후 돌봄 확대 등 형평성 있는 지원이 필요합니다.'
+    }
+  },
+  4: {
+    id: 4, world: 'ES', worldName: 'SPAIN WORLD',
+    title: 'STAGE 4. 첫 번째 일자리',
+    topic: '청년 실업',
+    intro: '스페인 도시의 취업 광장에서 수많은 청년들이 한정된 일자리를 두고 경쟁하고 있습니다. 내 적성에 맞는 채용 공고를 빠르게 찾아 지원해 취업을 이뤄내세요.',
+    controls: '마우스 클릭으로 적합한 공고의 [지원하기] 버튼을 빠르게 누르세요.',
+    quote: '일하고 싶은 청년에게는 노력할 기회와 실제 일자리가 필요합니다.',
+    report: {
+      cause: '경기 침체, 산업 구조 변화, 경력직 중심 채용, 일자리 미스매치 등 사회경제적 요인이 복합적으로 작용합니다.',
+      impact: '청년의 경제적 자립이 늦어지고 심리적 위축과 미래 불안이 커지며 사회 전체의 활력이 저하됩니다.',
+      effort: '양질의 청년 일자리 창출, 직무 교육·인턴십 기회 확대, 안정적인 고용 안전망 구축이 필요합니다.'
+    }
+  },
+  5: {
+    id: 5, world: 'ES', worldName: 'SPAIN WORLD',
+    title: 'STAGE 5. 낯선 언어, 낯선 사회',
+    topic: '이주민의 언어 장벽과 사회적 통합',
+    intro: '스페인 마을에는 모로코, 루마니아, 우크라이나, 중국, 세네갈 등 여러 나라에서 이주해 온 주민들이 함께 살고 있습니다. 모국어로 도움을 요청하는 5명의 이웃과 소통하고 적절한 지역사회 지원을 연결해 주세요.',
+    controls: '이동: WASD 또는 방향키 | 대화: Space / E 또는 NPC 클릭',
+    quote: '서로 다른 언어를 사용해도 함께 살아가는 사회를 만들 수 있습니다.',
+    report: {
+      cause: '언어 교육 접근성 부족과 행정·의료·고용 현장의 다국어 지원 미비로 소통의 장벽이 생깁니다.',
+      impact: '이주민이 병원 이용, 취업, 행정 절차 등 기본적인 생활 권리를 누리기 어렵고 사회적 소외를 겪습니다.',
+      effort: '통역·번역 지원 확대, 지역사회 언어 교육, 서로의 문화를 존중하고 천천히 소통하려는 열린 태도가 필요합니다.'
+    }
+  },
+  6: {
+    id: 6, world: 'ES', worldName: 'SPAIN WORLD',
+    title: 'STAGE 6. 물이 사라진 마을',
+    topic: '가뭄과 물 부족',
+    intro: '가뭄으로 메마른 스페인 마을의 물 공급 시설을 복구해 주세요! 파이프를 클릭하면 90도 회전하고, 물이 새는 파손 파이프를 클릭하면 즉시 새 파이프로 수리됩니다. 연결된 구간은 실시간으로 파란 물이 차오릅니다.',
+    controls: '클릭: 파손 파이프 수리 또는 90° 회전 | 막히면 [힌트] 버튼을 눌러보세요!',
+    quote: '물은 모두의 삶에 필요한 소중한 자원입니다.',
+    report: {
+      cause: '기후변화로 인한 극심한 가뭄과 노후화된 상수도 시설, 비효율적인 수자원 관리가 물 부족을 악화시킵니다.',
+      impact: '농업 피해와 식수 부족이 발생하며, 취약 계층과 농촌 지역 주민의 생존과 생계가 위협받습니다.',
+      effort: '기후위기 대응, 노후 배관 정비, 친환경 물 재이용 시스템 구축과 공정한 수자원 배분이 필요합니다.'
+    }
+  }
+};
+
+const SaveData = {
+  data: { cleared: {}, records: {}, koreaEndingSeen: false, spainEndingSeen: false, finalEndingSeen: false },
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) this.data = Object.assign(this.data, JSON.parse(raw));
+    } catch (e) {}
+  },
+  save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) {}
+  },
+  markCleared(stageId, detailText) {
+    this.data.cleared[stageId] = true;
+    const prev = this.data.records[stageId];
+    this.data.records[stageId] = {
+      note: detailText || (prev && prev.note) || '클리어 완료',
+      date: new Date().toLocaleDateString('ko-KR')
+    };
+    this.save();
+  },
+  isKoreaCleared() { return !!(this.data.cleared[1] && this.data.cleared[2] && this.data.cleared[3]); },
+  isSpainCleared() { return !!(this.data.cleared[4] && this.data.cleared[5] && this.data.cleared[6]); },
+  isAllCleared() { return this.isKoreaCleared() && this.isSpainCleared(); },
+  reset() {
+    this.data = { cleared: {}, records: {}, koreaEndingSeen: false, spainEndingSeen: false, finalEndingSeen: false };
+    this.save();
+  }
+};
+
+/* ============================================================================
+   3. HIGH-CRAFT 16-BIT PIXEL ART ENGINE (480x270 Virtual Buffer -> 960x540)
+      ASCII Pixel Map + Offscreen Cached Tiles, Trees, Buildings & Sprites
+   ============================================================================ */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const W = 960, H = 540;
+const PW = 480, PH = 270;
+
+const pCanvas = document.createElement('canvas');
+pCanvas.width = PW; pCanvas.height = PH;
+const p = pCanvas.getContext('2d');
+p.imageSmoothingEnabled = false;
+
+function r(x, y, w, h, c, target = p) {
+  target.fillStyle = c;
+  target.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function hash2(x, y) {
+  let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+// ASCII Pixel Map Renderer
+function drawPixelMap(target, map, palette, ox = 0, oy = 0) {
+  for (let y = 0; y < map.length; y++) {
+    const row = map[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === '.' || ch === ' ') continue;
+      const col = palette[ch];
+      if (col) {
+        target.fillStyle = col;
+        target.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  }
+}
+
+function makeOffscreen(w, h, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  drawFn(g, w, h);
+  return c;
+}
+
+// High-res crisp Korean pixel text drawn AFTER blitting 480x270 -> 960x540
+function hiText(text, x, y, color = '#2c1810', size = 13, align = 'center', outline = '#fffdf7') {
+  ctx.font = `${size}px 'DungGeunMo', 'Malgun Gothic', sans-serif`;
+  ctx.textAlign = align;
+  if (outline) {
+    ctx.fillStyle = outline;
+    ctx.fillText(text, Math.round(x) - 1, Math.round(y));
+    ctx.fillText(text, Math.round(x) + 1, Math.round(y));
+    ctx.fillText(text, Math.round(x), Math.round(y) - 1);
+    ctx.fillText(text, Math.round(x), Math.round(y) + 1);
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(text, Math.round(x), Math.round(y));
+}
+
+// Pre-rendered Pixel Asset Cache (Stardew-style Hue-shifted Palettes)
+const Assets = {
+  ready: false,
+  tiles: {},
+  trees: {},
+  houses: {},
+  items: {},
+  init() {
+    if (this.ready) return;
+    this.ready = true;
+
+    // 1. 16x16 Grass Tiles (4 variants with Hue-shifted greens, tufts, clover, flowers)
+    const grassSets = {
+      lush: ['#63ab3f', '#529434', '#79c24c', '#3d7529', '#99de62'],
+      warm: ['#76b53a', '#649e30', '#8ecc49', '#497d22', '#b3e366'],
+      dry:  ['#cca05e', '#ba8c4c', '#deb371', '#9c6e35', '#ebca8d']
+    };
+    Object.keys(grassSets).forEach(key => {
+      const c = grassSets[key];
+      this.tiles[key] = [0, 1, 2, 3].map(v => makeOffscreen(16, 16, g => {
+        r(0, 0, 16, 16, c[0], g);
+        // Subtle organic patches
+        for (let y = 0; y < 16; y += 2) {
+          for (let x = 0; x < 16; x += 2) {
+            const h = hash2(x + v * 17, y + v * 31);
+            if (h < 0.25) r(x, y, 2, 2, c[1], g);
+            else if (h > 0.8) r(x, y, 2, 2, c[2], g);
+          }
+        }
+        // Grass blades
+        if (v === 1 || v === 2) {
+          r(3, 8, 1, 4, c[3], g); r(5, 7, 1, 5, c[3], g); r(4, 9, 1, 3, c[4], g);
+          r(11, 4, 1, 3, c[3], g); r(12, 3, 1, 4, c[4], g);
+        }
+        // Clover / Wildflower
+        if (key !== 'dry' && v === 3) {
+          r(6, 6, 1, 1, c[3], g); r(5, 7, 3, 1, c[3], g);
+          r(6, 5, 2, 2, '#fff275', g);
+          r(11, 11, 2, 2, '#ff85a1', g); r(11, 13, 1, 2, c[3], g);
+        }
+      }));
+    });
+
+    // 2. Pre-rendered 32x40 Detailed Trees
+    this.trees.pine = makeOffscreen(32, 40, g => {
+      g.fillStyle = 'rgba(20, 32, 16, 0.34)'; g.fillRect(5, 34, 22, 5);
+      // Bark trunk
+      r(13, 27, 6, 10, '#3d2415', g); r(14, 27, 4, 9, '#6e3c1e', g); r(15, 28, 1, 7, '#99582e', g);
+      // 4 Conical Hue-shifted Pine Tiers
+      const tiers = [
+        [3, 22, 26, 8], [5, 15, 22, 8], [8, 9, 16, 7], [12, 3, 8, 7]
+      ];
+      tiers.forEach(([tx, ty, tw, th]) => {
+        r(tx, ty, tw, th, '#133322', g);
+        r(tx + 1, ty + 1, tw - 2, th - 2, '#1e5738', g);
+        r(tx + 3, ty + 1, tw - 6, th - 3, '#30854d', g);
+        r(tx + 4, ty + 1, Math.max(2, tw - 10), 2, '#57bf6a', g);
+        // Jagged pine needles along bottom
+        for (let nx = tx + 2; nx < tx + tw - 2; nx += 4) r(nx, ty + th, 2, 1, '#133322', g);
+      });
+    });
+
+    const makeBroadTree = (pal) => makeOffscreen(34, 40, g => {
+      g.fillStyle = 'rgba(20, 28, 14, 0.34)'; g.fillRect(5, 34, 24, 5);
+      // Trunk + roots
+      r(13, 25, 8, 12, '#3d2415', g); r(14, 25, 6, 11, '#6e3c1e', g); r(15, 26, 2, 9, '#9c5a2d', g);
+      r(11, 34, 3, 3, '#3d2415', g); r(20, 34, 3, 3, '#3d2415', g);
+      // Clustered Canopy
+      const puffs = [
+        [4, 10, 26, 16], [7, 4, 20, 22], [2, 14, 12, 11], [20, 14, 12, 11]
+      ];
+      puffs.forEach(([x, y, w, h]) => r(x, y, w, h, pal[0], g));
+      puffs.forEach(([x, y, w, h]) => r(x + 1, y + 1, w - 2, h - 2, pal[1], g));
+      r(6, 7, 22, 14, pal[2], g); r(9, 5, 16, 12, pal[2], g);
+      // Dappled sunlit leaf highlights
+      r(8, 6, 7, 4, pal[3], g); r(17, 8, 6, 4, pal[3], g);
+      r(6, 13, 5, 3, pal[3], g); r(12, 12, 6, 3, pal[4], g);
+      r(9, 7, 3, 2, pal[4], g);
+    });
+    this.trees.broad = makeBroadTree(['#1a3d1f', '#2c6e2e', '#49a33b', '#7ad455', '#b5f07d']);
+    this.trees.cherry = makeBroadTree(['#5c1f36', '#a83b64', '#e8769f', '#ffa8c8', '#ffd9e8']);
+    this.trees.olive = makeBroadTree(['#29381d', '#4c6634', '#749152', '#9db876', '#c5db9e']);
+
+    // 3. Pre-rendered Korean Hanok/Villa House (64x52) — cool & warm variants
+    [0, 1].forEach(warm => {
+      this.houses['kr_' + warm] = makeOffscreen(64, 52, g => {
+        g.fillStyle = 'rgba(20, 14, 10, 0.32)'; g.fillRect(3, 47, 58, 5);
+        // Curved Hanok-inspired Giwa Tile Roof
+        r(0, 6, 64, 18, '#1a2230', g);
+        r(2, 3, 60, 19, '#2b3648', g);
+        r(5, 1, 54, 4, '#3d4c63', g);
+        // Overlapping curved roof tiles
+        for (let ry = 4; ry < 21; ry += 4) {
+          for (let rx = 2; rx < 60; rx += 5) {
+            r(rx, ry, 4, 3, '#475973', g);
+            r(rx, ry, 3, 1, '#687d9c', g);
+          }
+        }
+        // Eave shadow
+        r(3, 23, 58, 3, '#2c1810', g);
+        // Brick & Timber Wall
+        r(4, 25, 56, 23, '#3d2415', g);
+        r(5, 26, 54, 21, '#b5523c', g);
+        for (let by = 27; by < 46; by += 4) {
+          const off = (by / 4) % 2 === 0 ? 0 : 3;
+          for (let bx = 6 + off; bx < 56; bx += 7) r(bx, by, 5, 2, '#cf6a53', g);
+        }
+        // Timber pillars
+        r(5, 26, 3, 21, '#6e3c1e', g); r(56, 26, 3, 21, '#6e3c1e', g);
+        // Wooden Door + Mailbox
+        r(10, 31, 13, 16, '#3d2415', g); r(11, 32, 11, 15, '#824622', g);
+        r(13, 34, 7, 6, '#a86132', g); r(19, 39, 2, 2, '#ffd54f', g);
+        // Red Mailbox
+        r(25, 38, 4, 9, '#3d2415', g); r(25, 36, 5, 4, '#d93829', g); r(26, 37, 3, 1, '#fff', g);
+        // Lattice Window (glows warm when helped)
+        r(36, 30, 16, 12, '#3d2415', g);
+        r(37, 31, 14, 10, warm ? '#ffe066' : '#6b9ac4', g);
+        r(38, 32, 5, 4, warm ? '#fff9c4' : '#a8d0f0', g);
+        r(43, 31, 2, 10, '#5e351a', g); r(37, 35, 14, 2, '#5e351a', g);
+        // Potted Flower
+        r(50, 42, 5, 5, '#8c3b20', g); r(50, 39, 5, 3, '#388e3c', g); r(51, 38, 2, 2, '#ff6b8b', g);
+      });
+    });
+
+    // 4. Pre-rendered Spanish Terracotta Plaza House (72x56)
+    this.houses.es = makeOffscreen(72, 56, g => {
+      g.fillStyle = 'rgba(28, 16, 8, 0.3)'; g.fillRect(3, 51, 66, 5);
+      // Scalloped Terracotta Roof
+      r(0, 4, 72, 20, '#591616', g);
+      r(2, 1, 68, 21, '#8c2222', g);
+      for (let ry = 3; ry < 22; ry += 5) {
+        const off = (ry / 5) % 2 === 0 ? 0 : 3;
+        for (let rx = 2 + off; rx < 68; rx += 7) {
+          r(rx, ry, 6, 4, '#c73e2c', g);
+          r(rx + 1, ry, 4, 2, '#e8684a', g);
+        }
+      }
+      // Cream Stucco Wall + Wood Trim
+      r(3, 24, 66, 28, '#3d2415', g);
+      r(4, 25, 64, 26, '#fae3b4', g);
+      r(4, 25, 64, 2, '#dfb980', g); // eave shadow
+      r(6, 25, 3, 26, '#8f5228', g); r(63, 25, 3, 26, '#8f5228', g);
+      // Arched Red Wooden Door
+      r(28, 34, 16, 17, '#3d2415', g); r(29, 35, 14, 16, '#9e2a2b', g);
+      r(31, 37, 10, 6, '#c73e2c', g); r(39, 43, 2, 2, '#ffd54f', g);
+      // Blue-Shuttered Windows + Iron Balcony + Red Geraniums
+      [11, 51].forEach(wx => {
+        r(wx - 2, 30, 2, 11, '#246eb9', g); r(wx + 10, 30, 2, 11, '#246eb9', g);
+        r(wx, 30, 10, 11, '#3d2415', g); r(wx + 1, 31, 8, 9, '#63b3ed', g);
+        r(wx + 2, 32, 3, 3, '#bee3f8', g);
+        // Iron Balcony Railing + Geraniums
+        r(wx - 1, 41, 12, 3, '#2d3748', g);
+        r(wx + 1, 39, 3, 2, '#e53935', g); r(wx + 6, 39, 3, 2, '#e53935', g);
+      });
+    });
+
+    // 5. 12x12 ASCII Pixel Art Item Icons
+    const itemMaps = {
+      food: [
+        '............',
+        '....g.......',
+        '..rrr..yyy..',
+        '.rrrr.yyyyy.',
+        '.rrrr.yyyyy.',
+        '.bbbbbbbbbb.',
+        '.bddddddddb.',
+        '.bddddddddb.',
+        '..bbbbbbbb..',
+        '............'
+      ],
+      medicine: [
+        '....gggg....',
+        '....g..g....',
+        '.bbbbbbbbbb.',
+        '.bwwwwwwwwb.',
+        '.bwwwrrwwwb.',
+        '.bwwrrrrwwb.',
+        '.bwwwrrwwwb.',
+        '.bwwwwwwwwb.',
+        '.bbbbbbbbbb.',
+        '............'
+      ],
+      book: [
+        '..bbbbbbbb..',
+        '.bccccccccb.',
+        '.bcwwwwwwcb.',
+        '.bccccccccb.',
+        '.bcwwwwwwcb.',
+        '.bccccccccb.',
+        '.bccccccccb.',
+        '.bccccccccb.',
+        '..bbbbbbbb..',
+        '............'
+      ],
+      bulb: [
+        '....yyyy....',
+        '...ywwwwy...',
+        '..ywwwwwwy..',
+        '..ywwwwwwy..',
+        '...ywwwwy...',
+        '....gggg....',
+        '....gddg....',
+        '....gggg....',
+        '.....gg.....',
+        '............'
+      ],
+      goods: [
+        '....gggg....',
+        '....gddg....',
+        '...bbbbbb...',
+        '...bllllb...',
+        '...blwwlb...',
+        '...blwwlb...',
+        '...bllllb...',
+        '...bllllb...',
+        '...bbbbbb...',
+        '............'
+      ],
+      blanket: [
+        '............',
+        '.pppppppppp.',
+        '.pkkkkkkkkp.',
+        '.pwwwwwwwwp.',
+        '.pkkkkkkkkp.',
+        '.pkkkkkkkkp.',
+        '.pwwwwwwwwp.',
+        '.pkkkkkkkkp.',
+        '.pppppppppp.',
+        '............'
+      ]
+    };
+    const itemPal = {
+      b: '#3d2415', d: '#b8763b', r: '#e53935', g: '#388e3c', y: '#f5b041',
+      w: '#ffffff', c: '#3b82f6', l: '#66bb6a', p: '#880e4f', k: '#ec407a'
+    };
+    Object.keys(itemMaps).forEach(k => {
+      this.items[k] = makeOffscreen(12, 10, g => drawPixelMap(g, itemMaps[k], itemPal, 0, 0));
+    });
+  }
+};
+
+function drawGrassField(x0, y0, w, h, style = 'lush') {
+  Assets.init();
+  const variants = Assets.tiles[style] || Assets.tiles.lush;
+  for (let y = y0; y < y0 + h; y += 16) {
+    for (let x = x0; x < x0 + w; x += 16) {
+      const idx = Math.floor(hash2(x, y) * 4) % 4;
+      p.drawImage(variants[idx], x, y);
+    }
+  }
+}
+
+function drawDirtPath(x, y, w, h) {
+  r(x - 1, y - 1, w + 2, h + 2, '#9e6b2b');
+  r(x, y, w, h, '#e3b059');
+  for (let py = y; py < y + h; py += 6) {
+    for (let px = x; px < x + w; px += 6) {
+      const hv = hash2(px, py);
+      if (hv < 0.28) r(px + 1, py + 1, 4, 3, '#d49a42');
+      else if (hv > 0.76) r(px + 1, py + 2, 3, 2, '#f0c473');
+    }
+  }
+}
+
+function drawCobble(x, y, w, h, warm = true) {
+  r(x, y, w, h, warm ? '#b58d5a' : '#7b8794');
+  const c1 = warm ? '#e8cfa6' : '#cbd2d9';
+  const c2 = warm ? '#d9bc8c' : '#b8c2cc';
+  const hi = warm ? '#f7e6c6' : '#e4e7eb';
+  for (let py = y; py < y + h; py += 8) {
+    const off = ((py - y) / 8) % 2 === 0 ? 0 : 6;
+    for (let px = x - off; px < x + w; px += 12) {
+      const sx = Math.max(x, px + 1);
+      const sw = Math.min(x + w, px + 11) - sx;
+      if (sw <= 1) continue;
+      r(sx, py + 1, sw, 6, hash2(px, py) > 0.5 ? c1 : c2);
+      r(sx, py + 1, sw, 1, hi);
+    }
+  }
+}
+
+function drawWater(x, y, w, h, t, lilyPads = true) {
+  r(x - 3, y - 3, w + 6, h + 6, '#c48f3e');
+  r(x - 1, y - 1, w + 2, h + 2, '#2d7a9c');
+  r(x, y, w, h, '#3da8cc');
+  r(x + 2, y + 2, w - 4, h - 4, '#4cc0e0');
+  if (w > 30 && h > 24) r(x + 8, y + 8, w - 16, h - 16, '#369dc2');
+  for (let i = 0; i < Math.floor((w * h) / 340); i++) {
+    const sx = x + 4 + ((i * 37 + Math.floor(t * 0.25)) % Math.max(6, w - 12));
+    const sy = y + 4 + ((i * 23) % Math.max(6, h - 8));
+    r(sx, sy, 5, 1, '#a6ecff');
+    r(sx + 1, sy + 1, 3, 1, '#72d4f0');
+  }
+  if (lilyPads && w > 40) {
+    [[x + 12, y + 10], [x + w - 20, y + h - 14], [x + w * 0.5, y + 14]].forEach(([lx, ly]) => {
+      r(lx, ly, 7, 5, '#2b6e24'); r(lx + 1, ly + 1, 5, 3, '#58b847'); r(lx + 5, ly + 2, 2, 1, '#4cc0e0');
+    });
+  }
+}
+
+function drawFenceH(x, y, w) {
+  r(x, y + 3, w, 3, '#3d2415');
+  r(x, y + 4, w, 1, '#b8763b');
+  for (let px = x; px <= x + w - 4; px += 8) {
+    r(px, y, 4, 10, '#3d2415'); r(px + 1, y + 1, 2, 8, '#965726'); r(px + 1, y + 1, 2, 2, '#d49557');
+  }
+}
+
+// High-Craft 16-bit Pixel Character Sprite with 4-frame walk & rotating wheelchair spokes
+function drawSpriteChar(x, y, opts = {}) {
+  const {
+    hair = '#3b2112', skin = '#fbd0a8', shirt = '#3b82f6', pants = '#2d3a4b',
+    walk = 0, happy = false, wheelchair = false, hat = null, stunned = false
+  } = opts;
+
+  const bob = Math.round(Math.sin(walk * 0.3) * 0.8);
+  const cx = Math.round(x);
+  const cy = Math.round(y + bob);
+
+  p.fillStyle = 'rgba(20, 12, 8, 0.35)';
+  p.fillRect(cx - 7, Math.round(y) + 6, 14, 4);
+
+  if (wheelchair) {
+    // Rotating wheelchair wheel spokes
+    const spoke = Math.floor(walk / 4) % 2;
+    r(cx - 9, cy - 1, 3, 9, '#1f2937');
+    r(cx + 6, cy - 1, 3, 9, '#1f2937');
+    r(cx - 8, cy + (spoke ? 1 : 3), 1, 4, '#cbd5e1');
+    r(cx + 7, cy + (spoke ? 1 : 3), 1, 4, '#cbd5e1');
+    r(cx - 6, cy + 2, 12, 4, '#334155');
+    r(cx - 6, cy - 6, 12, 3, '#1d4ed8');
+  } else {
+    const step = Math.round(Math.sin(walk * 0.35) * 1.5);
+    r(cx - 4, cy + 3, 3, 5 + (step > 0 ? 1 : 0), '#1f140e');
+    r(cx + 1, cy + 3, 3, 5 + (step < 0 ? 1 : 0), '#1f140e');
+    r(cx - 3, cy + 3, 2, 4, pants);
+    r(cx + 1, cy + 3, 2, 4, pants);
+  }
+
+  r(cx - 5, cy - 4, 10, 8, '#3d2415');
+  r(cx - 4, cy - 3, 8, 6, shirt);
+  r(cx - 3, cy - 3, 6, 2, 'rgba(255,255,255,0.22)');
+  r(cx - 6, cy - 3, 2, 5, '#3d2415'); r(cx + 4, cy - 3, 2, 5, '#3d2415');
+  r(cx - 5, cy - 2, 1, 3, shirt); r(cx + 4, cy - 2, 1, 3, shirt);
+
+  r(cx - 5, cy - 12, 10, 9, '#3d2415');
+  r(cx - 4, cy - 11, 8, 7, skin);
+  r(cx - 5, cy - 13, 10, 4, '#3d2415');
+  r(cx - 4, cy - 12, 8, 3, hair);
+  r(cx - 4, cy - 10, 2, 3, hair); r(cx + 2, cy - 10, 2, 3, hair);
+  if (hat) {
+    r(cx - 6, cy - 13, 12, 2, '#5c3116');
+    r(cx - 4, cy - 15, 8, 3, hat);
+  }
+  if (stunned) {
+    r(cx - 3, cy - 8, 2, 2, '#e53935'); r(cx + 1, cy - 8, 2, 2, '#e53935');
+  } else if (happy) {
+    r(cx - 3, cy - 8, 2, 1, '#2c1810'); r(cx + 1, cy - 8, 2, 1, '#2c1810');
+    r(cx - 1, cy - 6, 2, 1, '#d94848');
+  } else {
+    r(cx - 3, cy - 8, 1, 2, '#2c1810'); r(cx + 2, cy - 8, 1, 2, '#2c1810');
+  }
+}
+
+function flushPixelBuffer() {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(pCanvas, 0, 0, PW, PH, 0, 0, W, H);
+}
+
+/* ============================================================================
+   4. MAIN GAME CONTROLLER
+   ============================================================================ */
+const Game = {
+  scene: 'TITLE', tick: 0, keys: {}, stageActive: false, toastTimer: null,
+
+  init() {
+    Assets.init();
+    SaveData.load();
+    this.bindEvents();
+    this.goTitle();
+    requestAnimationFrame(() => this.loop());
+  },
+
+  bindEvents() {
+    window.addEventListener('keydown', (e) => {
+      this.keys[e.code] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        if (this.stageActive) e.preventDefault();
+      }
+      if (e.code === 'Space' || e.code === 'KeyE') {
+        if (this.scene === 'STAGE_1' && this.stageActive) Stage1.interact();
+        if (this.scene === 'STAGE_2' && this.stageActive) Stage2.interact();
+        if (this.scene === 'STAGE_5' && this.stageActive) Stage5.interact();
+      }
+    });
+    window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+
+    canvas.addEventListener('click', (e) => {
+      AudioFX.init();
+      const rect = canvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (PW / rect.width);
+      const py = (e.clientY - rect.top) * (PH / rect.height);
+      if (this.scene === 'STAGE_1' && this.stageActive) Stage1.onClick(px, py);
+      if (this.scene === 'STAGE_2' && this.stageActive) Stage2.onClick(px, py);
+      if (this.scene === 'STAGE_5' && this.stageActive) Stage5.onClick(px, py);
+      if (this.scene === 'STAGE_6' && this.stageActive) Stage6.onClick(px, py);
+    });
+  },
+
+  showToast(msg, duration = 2300) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { el.style.display = 'none'; }, duration);
+  },
+
+  setHUD(visible, opts = {}) {
+    const hud = document.getElementById('hud');
+    hud.style.display = visible ? 'flex' : 'none';
+    if (!visible) return;
+    const wEl = document.getElementById('hud-world');
+    wEl.textContent = opts.worldName || 'KOREA WORLD';
+    wEl.className = 'hud-badge ' + (opts.world === 'ES' ? 'es' : 'kr');
+    document.getElementById('hud-stage').textContent = opts.stageTitle || '';
+    document.getElementById('hud-progress').textContent = opts.progress || '';
+    const tEl = document.getElementById('hud-timer');
+    if (opts.showTimer) {
+      tEl.style.display = 'inline-block';
+      tEl.textContent = `남은 시간: ${Math.ceil(opts.time || 0)}초`;
+      tEl.className = 'hud-badge timer' + ((opts.time || 0) <= 12 ? ' danger' : '');
+    } else {
+      tEl.style.display = 'none';
+    }
+  },
+
+  setUI(html) { document.getElementById('ui-layer').innerHTML = html; },
+
+  goTitle() {
+    AudioFX.play('click');
+    this.scene = 'TITLE'; this.stageActive = false; this.setHUD(false);
+    const allCleared = SaveData.isAllCleared();
+    this.setUI(`
+      <div class="title-box">
+        <h1 class="title-main">MISSION SOCIETY</h1>
+        <div class="title-sub">작은 행동으로 바꾸는 우리 사회</div>
+        ${allCleared ? '<div style="margin-bottom:10px;"><span class="badge-clear">★ 전체 6개 스테이지 탐험 완료 ★</span></div>' : ''}
+        <div class="menu-grid">
+          <button class="px-btn primary" onclick="Game.startIntro()">게임 시작</button>
+          <button class="px-btn" onclick="Game.openHowTo()">게임 방법</button>
+          <button class="px-btn" onclick="Game.openStageSelect()">스테이지 선택</button>
+          <button class="px-btn" onclick="Game.openRecords()">게임 기록</button>
+        </div>
+      </div>
+    `);
+  },
+
+  startIntro() {
+    AudioFX.play('click');
+    this.scene = 'INTRO'; this.setHUD(false);
+    this.setUI(`
+      <div class="dialog-bar">
+        <div class="dialog-speaker">MISSION SOCIETY 안내</div>
+        <p class="dialog-text">
+          "우리 주변에는 다양한 사회문제가 존재한다. 때로는 누군가의 작은 어려움이 사회 전체의 문제와 연결되기도 한다. 한국과 스페인, 두 지역을 탐험하며 우리가 함께 해결해야 할 문제들을 발견해 보자!"
+        </p>
+        <div style="text-align:right;">
+          <button class="px-btn primary" onclick="Game.openWorldSelect()">국가 선택으로 이동 ▶</button>
+        </div>
+      </div>
+    `);
+  },
+
+  openHowTo() {
+    AudioFX.play('click');
+    this.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:660px;">
+          <h2 style="margin-top:0;">📖 게임 방법</h2>
+          <p style="font-size:13.5px; line-height:1.6;">
+            <b>MISSION SOCIETY</b>는 한국과 스페인의 다양한 사회문제를 직접 체험하고 해결 방안을 생각해 보는 교육형 픽셀 아트 미니게임 어드벤처입니다.
+          </p>
+          <ul style="font-size:13.5px; line-height:1.75; padding-left:20px;">
+            <li><b>이동 조작:</b> 방향키(↑↓←→) 또는 WASD 키로 캐릭터를 움직입니다.</li>
+            <li><b>상호작용:</b> NPC나 시설 근처에서 <b>Space / E</b> 키를 누르거나 <b>마우스 클릭</b>으로 상호작용합니다.</li>
+            <li><b>6개 미니게임:</b> 물건 전달, 도심 접근성 챌린지, 교육 예산 배분, 청년 취업 지원, 다국어 이주민 소통, 실시간 물 흐름 파이프 퍼즐이 준비되어 있습니다.</li>
+          </ul>
+          <div style="text-align:right; margin-top:12px;">
+            <button class="px-btn primary" onclick="Game.goTitle()">돌아가기</button>
+          </div>
+        </div>
+      </div>
+    `);
+  },
+
+  openWorldSelect() {
+    AudioFX.play('click');
+    this.scene = 'WORLD_SELECT'; this.stageActive = false; this.setHUD(false);
+    const krCount = [1,2,3].filter(id => SaveData.data.cleared[id]).length;
+    const esCount = [4,5,6].filter(id => SaveData.data.cleared[id]).length;
+    const allClear = SaveData.isAllCleared();
+
+    this.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:760px;">
+          <h2 style="margin:0 0 6px; text-align:center;">🌍 탐험할 지역을 선택하세요</h2>
+          <div class="world-cards">
+            <div class="world-box" style="border-color:#2c6eb5;">
+              <h3 style="margin:0 0 4px; color:#2c6eb5;">🇰🇷 KOREA WORLD (한국)</h3>
+              <div style="font-size:12px; color:#5c3a1e; margin-bottom:8px;">서울의 주거지와 도심 (${krCount}/3 완료)</div>
+              <div class="stage-btn-row">
+                ${[1,2,3].map(id => `
+                  <button class="px-btn stage-row-btn" onclick="Game.startStage(${id})">
+                    <span><b>${STAGE_INFO[id].title}</b><br><small>${STAGE_INFO[id].topic}</small></span>
+                    <span class="${SaveData.data.cleared[id] ? 'badge-clear' : 'badge-todo'}">${SaveData.data.cleared[id] ? '완료' : '도전'}</span>
+                  </button>
+                `).join('')}
+              </div>
+              ${krCount === 3 ? `<button class="px-btn blue sm" style="width:100%; margin-top:8px;" onclick="Game.showEnding('KR')">✨ 한국 지역 엔딩 보기</button>` : ''}
+            </div>
+
+            <div class="world-box" style="border-color:#c43c2b;">
+              <h3 style="margin:0 0 4px; color:#c43c2b;">🇪🇸 SPAIN WORLD (스페인)</h3>
+              <div style="font-size:12px; color:#5c3a1e; margin-bottom:8px;">마드리드와 전통 마을 (${esCount}/3 완료)</div>
+              <div class="stage-btn-row">
+                ${[4,5,6].map(id => `
+                  <button class="px-btn stage-row-btn" onclick="Game.startStage(${id})">
+                    <span><b>${STAGE_INFO[id].title}</b><br><small>${STAGE_INFO[id].topic}</small></span>
+                    <span class="${SaveData.data.cleared[id] ? 'badge-clear' : 'badge-todo'}">${SaveData.data.cleared[id] ? '완료' : '도전'}</span>
+                  </button>
+                `).join('')}
+              </div>
+              ${esCount === 3 ? `<button class="px-btn red sm" style="width:100%; margin-top:8px;" onclick="Game.showEnding('ES')">✨ 스페인 지역 엔딩 보기</button>` : ''}
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <button class="px-btn" onclick="Game.goTitle()">메인으로</button>
+            ${allClear ? `<button class="px-btn primary" onclick="Game.showEnding('FINAL')">🏆 최종 엔딩 감상하기</button>` : `<span style="font-size:12px; color:#7c421c;">모든 6개 스테이지를 완료하면 최종 엔딩이 열립니다!</span>`}
+          </div>
+        </div>
+      </div>
+    `);
+  },
+
+  openStageSelect() { this.openWorldSelect(); },
+
+  openRecords() {
+    AudioFX.play('click');
+    const total = [1,2,3,4,5,6].filter(id => SaveData.data.cleared[id]).length;
+    this.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:680px;">
+          <h2 style="margin:0 0 8px;">🏆 게임 기록 (${total} / 6 완료)</h2>
+          ${total === 6 ? '<div class="quote-banner">🎉 축하합니다! 한국과 스페인의 모든 사회문제 탐험을 완료했습니다!</div>' : ''}
+          <div style="display:flex; flex-direction:column; gap:6px; margin:10px 0;">
+            ${[1,2,3,4,5,6].map(id => {
+              const st = STAGE_INFO[id];
+              const rec = SaveData.data.records[id];
+              return `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#fff9eb; border:2px solid #c88042; border-radius:4px; padding:7px 12px; font-size:13px;">
+                  <div><b>${st.title}</b> <span style="color:#7c421c;">(${st.topic})</span></div>
+                  <div>${rec ? `<span class="badge-clear">완료</span> <small style="color:#5c3a1e;">${rec.note} (${rec.date})</small>` : '<span class="badge-todo">미완료</span>'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:12px;">
+            <button class="px-btn sm red" onclick="SaveData.reset(); Game.openRecords(); Game.showToast('기록이 초기화되었습니다.');">기록 초기화</button>
+            <button class="px-btn primary" onclick="Game.goTitle()">닫기</button>
+          </div>
+        </div>
+      </div>
+    `);
+  },
+
+  startStage(id) {
+    AudioFX.play('click');
+    this.scene = 'STAGE_' + id; this.stageActive = false;
+    const info = STAGE_INFO[id];
+    this.setHUD(true, {
+      world: info.world, worldName: info.worldName,
+      stageTitle: info.title, progress: '준비 중',
+      showTimer: (id === 2 || id === 4),
+      time: id === 2 ? 55 : 60
+    });
+
+    if (id === 1) Stage1.init();
+    if (id === 2) Stage2.init();
+    if (id === 3) Stage3.init();
+    if (id === 4) Stage4.init();
+    if (id === 5) Stage5.init();
+    if (id === 6) Stage6.init();
+
+    this.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:620px; text-align:center;">
+          <span class="hud-badge ${info.world === 'ES' ? 'es' : 'kr'}" style="background:#3a1f0d;">${info.worldName} · ${info.topic}</span>
+          <h2 style="margin:10px 0 8px;">${info.title}</h2>
+          <p style="font-size:14px; line-height:1.65; text-align:left; background:#fff9eb; padding:12px; border-radius:6px; border:2px solid #c88042;">
+            ${info.intro}
+          </p>
+          <div style="font-size:12.5px; color:#7c421c; margin:10px 0 14px;">🎮 ${info.controls}</div>
+          <button class="px-btn primary" onclick="Game.beginStagePlay(${id})">미션 시작 ▶</button>
+        </div>
+      </div>
+    `);
+  },
+
+  beginStagePlay(id) {
+    AudioFX.play('click');
+    this.stageActive = true; this.setUI('');
+    if (id === 3) Stage3.renderUI();
+    if (id === 4) Stage4.renderUI();
+    if (id === 6) Stage6.renderUI();
+  },
+
+  completeStage(id, recordNote) {
+    this.stageActive = false;
+    AudioFX.play('success');
+    SaveData.markCleared(id, recordNote);
+    const info = STAGE_INFO[id];
+
+    let nextBtn = '';
+    if (id === 3) nextBtn = `<button class="px-btn blue" onclick="Game.showEnding('KR')">✨ KOREA WORLD 엔딩 보기</button>`;
+    else if (id === 6) nextBtn = `<button class="px-btn red" onclick="Game.showEnding('ES')">✨ SPAIN WORLD 엔딩 보기</button>`;
+    else nextBtn = `<button class="px-btn primary" onclick="Game.startStage(${id + 1})">다음 스테이지 ▶</button>`;
+
+    this.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:720px;">
+          <div style="text-align:center;">
+            <span class="badge-clear" style="font-size:13px; padding:4px 12px;">MISSION CLEAR!</span>
+            <h2 style="margin:8px 0 4px;">${info.title} 완료</h2>
+          </div>
+          <div class="quote-banner">"${info.quote}"</div>
+          <div class="report-grid">
+            <div class="report-item"><h4>① 문제의 원인</h4>${info.report.cause}</div>
+            <div class="report-item"><h4>② 사회에 미치는 영향</h4>${info.report.impact}</div>
+            <div class="report-item"><h4>③ 필요한 사회적 노력</h4>${info.report.effort}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:12px;">
+            <button class="px-btn" onclick="Game.openStageSelect()">스테이지 선택</button>
+            ${nextBtn}
+          </div>
+        </div>
+      </div>
+    `);
+  },
+
+  showEnding(type) {
+    AudioFX.play('fanfare');
+    this.stageActive = false; this.setHUD(false);
+    if (type === 'KR') {
+      this.scene = 'ENDING_KR'; SaveData.data.koreaEndingSeen = true; SaveData.save();
+      this.setUI(`
+        <div class="dialog-bar">
+          <div class="dialog-speaker">🇰🇷 KOREA WORLD 클리어 엔딩 · 서울 청계천의 밤</div>
+          <p class="dialog-text">"더 나은 사회는 누군가의 작은 관심에서 시작됩니다."</p>
+          <div style="display:flex; justify-content:space-between;">
+            <button class="px-btn" onclick="Game.openStageSelect()">스테이지 선택</button>
+            <button class="px-btn primary" onclick="Game.startStage(4)">🇪🇸 스페인 지역으로 이동 ▶</button>
+          </div>
+        </div>
+      `);
+    } else if (type === 'ES') {
+      this.scene = 'ENDING_ES'; SaveData.data.spainEndingSeen = true; SaveData.save();
+      const allCleared = SaveData.isAllCleared();
+      this.setUI(`
+        <div class="dialog-bar">
+          <div class="dialog-speaker">🇪🇸 SPAIN WORLD 클리어 엔딩 · 스페인 전통 광장 축제</div>
+          <p class="dialog-text">"서로 다른 사람들이 함께 살아가는 사회, 그 안에서 더 나은 내일을 만들어 갑니다."</p>
+          <div style="display:flex; justify-content:space-between;">
+            <button class="px-btn" onclick="Game.openStageSelect()">스테이지 선택</button>
+            ${allCleared ? `<button class="px-btn primary" onclick="Game.showEnding('FINAL')">🏆 최종 엔딩 보기 ▶</button>` : `<button class="px-btn primary" onclick="Game.openWorldSelect()">국가 선택으로</button>`}
+          </div>
+        </div>
+      `);
+    } else {
+      this.scene = 'ENDING_FINAL'; SaveData.data.finalEndingSeen = true; SaveData.save();
+      this.setUI(`
+        <div class="overlay-backdrop" style="background:rgba(16,10,6,0.34);">
+          <div class="overlay-card" style="width:660px; text-align:center;">
+            <span class="badge-clear" style="font-size:14px; padding:5px 14px;">🏆 ALL MISSIONS COMPLETE</span>
+            <h1 style="margin:10px 0 6px; color:var(--wood-dark);">MISSION SOCIETY 완주!</h1>
+            <p style="font-size:14px; line-height:1.65;">
+              한국의 <b>사회적 고립·장애인 이동권·교육격차</b>와<br>
+              스페인의 <b>청년 실업·이주민 언어 장벽·가뭄과 물 부족</b>까지<br>
+              총 6개의 사회문제를 모두 탐험했습니다!
+            </p>
+            <div class="quote-banner">"작은 관심과 연대가 모여, 모두가 함께 살아가는 따뜻한 사회를 만듭니다."</div>
+            <div style="display:flex; justify-content:center; gap:12px; margin-top:14px;">
+              <button class="px-btn" onclick="Game.openRecords()">게임 기록 보기</button>
+              <button class="px-btn primary" onclick="Game.goTitle()">메인 화면으로</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+  },
+
+  loop() {
+    this.tick++;
+    this.update();
+    this.draw();
+    requestAnimationFrame(() => this.loop());
+  },
+
+  update() {
+    if (!this.stageActive) return;
+    if (this.scene === 'STAGE_1') Stage1.update();
+    if (this.scene === 'STAGE_2') Stage2.update();
+    if (this.scene === 'STAGE_4') Stage4.update();
+    if (this.scene === 'STAGE_5') Stage5.update();
+  },
+
+  draw() {
+    p.clearRect(0, 0, PW, PH);
+    ctx.clearRect(0, 0, W, H);
+
+    if (this.scene === 'TITLE' || this.scene === 'INTRO' || this.scene === 'WORLD_SELECT') {
+      drawTitleScene(this.tick); flushPixelBuffer();
+    } else if (this.scene === 'ENDING_KR') {
+      drawKoreaEnding(this.tick); flushPixelBuffer();
+    } else if (this.scene === 'ENDING_ES') {
+      drawSpainEnding(this.tick); flushPixelBuffer();
+    } else if (this.scene === 'ENDING_FINAL') {
+      drawFinalEnding(this.tick); flushPixelBuffer();
+    } else if (this.scene === 'STAGE_1') Stage1.draw();
+    else if (this.scene === 'STAGE_2') Stage2.draw();
+    else if (this.scene === 'STAGE_3') Stage3.draw();
+    else if (this.scene === 'STAGE_4') Stage4.draw();
+    else if (this.scene === 'STAGE_5') Stage5.draw();
+    else if (this.scene === 'STAGE_6') Stage6.draw();
+  }
+};
+
+/* ============================================================================
+   5. HIGH-CRAFT PIXEL ART TITLE & ENDING SCENES (480x270)
+   ============================================================================ */
+function drawTitleScene(t) {
+  // Left Half: Korean Sunset Village
+  r(0, 0, PW / 2, 110, '#f29f6d'); r(0, 60, PW / 2, 50, '#f7c588');
+  p.fillStyle = '#4f6d7a';
+  p.beginPath(); p.moveTo(0, 110); p.lineTo(80, 58); p.lineTo(170, 110); p.fill();
+  r(78, 30, 4, 30, '#e2e8f0'); r(74, 37, 12, 5, '#cbd5e0'); r(79, 22, 2, 8, '#ef5350');
+
+  drawGrassField(0, 110, PW / 2, PH - 110, 'lush');
+  drawWater(8, 196, 86, 60, t, true);
+  drawDirtPath(106, 110, 32, 160);
+  p.drawImage(Assets.houses.kr_1, 16, 120);
+  p.drawImage(Assets.houses.kr_1, 150, 130);
+  drawFenceH(16, 178, 66);
+  p.drawImage(Assets.trees.cherry, 84, 122);
+  p.drawImage(Assets.trees.pine, 132, 190);
+  p.drawImage(Assets.trees.pine, 196, 186);
+
+  // Right Half: Sunlit Spanish Plaza
+  r(PW / 2, 0, PW / 2, 110, '#69c6eb'); r(PW / 2, 65, PW / 2, 45, '#a8e4f7');
+  r(422, 20, 20, 20, '#fff380'); r(425, 23, 14, 14, '#fffde0');
+
+  drawGrassField(PW / 2, 110, PW / 2, PH - 110, 'warm');
+  drawCobble(260, 158, 180, 96, true);
+  p.drawImage(Assets.houses.es, 264, 112);
+  p.drawImage(Assets.houses.es, 364, 116);
+  p.drawImage(Assets.trees.olive, 336, 126);
+  p.drawImage(Assets.trees.pine, 444, 164);
+
+  r(332, 198, 36, 20, '#7b8794'); r(335, 201, 30, 14, '#4cc0e0');
+  r(348, 189 + Math.round(Math.sin(t * 0.15) * 2), 4, 12, '#a6ecff');
+
+  // Floating Clouds & Cherry Petals
+  const cx1 = Math.floor((t * 0.15) % (PW + 60)) - 30;
+  r(cx1, 24, 34, 9, '#fff9eb'); r(cx1 + 6, 19, 20, 6, '#fff9eb');
+  for (let i = 0; i < 8; i++) {
+    r((i * 31 + Math.floor(t * 0.35)) % (PW / 2), (i * 29 + Math.floor(t * 0.25)) % PH, 2, 2, '#ffc2d9');
+  }
+  r(PW / 2 - 2, 110, 4, PH - 110, '#8b4d24'); r(PW / 2 - 1, 110, 2, PH - 110, '#ffd166');
+}
+
+function drawKoreaEnding(t) {
+  r(0, 0, PW, 120, '#0f172a'); r(0, 70, PW, 50, '#1e293b');
+  for (let i = 0; i < 50; i++) {
+    r((i * 53) % PW, (i * 29) % 88, 1, 1, Math.sin(t * 0.08 + i) > 0.2 ? '#fff9c4' : '#475569');
+  }
+  p.fillStyle = '#182438';
+  p.beginPath(); p.moveTo(110, 122); p.lineTo(240, 66); p.lineTo(370, 122); p.fill();
+  // Namsan Seoul Tower with rotating light beam
+  p.fillStyle = 'rgba(186, 230, 253, 0.16)';
+  const bx = 240 + Math.sin(t * 0.03) * 70;
+  p.beginPath(); p.moveTo(240, 39); p.lineTo(bx - 16, 0); p.lineTo(bx + 16, 0); p.fill();
+  r(238, 28, 4, 42, '#cbd5e1'); r(234, 38, 12, 5, '#38bdf8'); r(235, 39, 10, 3, '#bae6fd');
+  r(239, 18, 2, 11, '#f87171');
+  if (Math.floor(t / 20) % 2 === 0) r(239, 16, 2, 2, '#ef4444');
+
+  [[10, 78, 36, 44], [52, 62, 42, 60], [100, 86, 30, 36], [340, 74, 40, 48], [386, 58, 46, 64], [438, 82, 34, 40]].forEach(([bx, by, bw, bh]) => {
+    r(bx, by, bw, bh, '#111827'); r(bx + 1, by + 1, bw - 2, bh - 2, '#1e293b');
+    for (let wy = by + 5; wy < by + bh - 5; wy += 7)
+      for (let wx = bx + 5; wx < bx + bw - 6; wx += 7)
+        if (hash2(wx, wy) > 0.3) r(wx, wy, 4, 4, '#fde047');
+  });
+
+  drawCobble(0, 120, PW, 36, false);
+  r(0, 156, PW, 52, '#0c2340'); r(0, 160, PW, 44, '#133a6b');
+  for (let i = 0; i < 24; i++) {
+    r((i * 39 + Math.floor(t * 0.5)) % PW, 164 + (i % 4) * 9, 14, 2, i % 3 === 0 ? '#fde047' : '#38bdf8');
+  }
+  drawCobble(0, 208, PW, 62, false);
+  r(210, 148, 60, 68, '#475569'); r(214, 150, 52, 64, '#64748b'); r(220, 162, 40, 38, '#133a6b');
+
+  for (let lx = 36; lx < PW; lx += 88) {
+    r(lx, 134, 2, 18, '#334155'); r(lx - 3, 128, 8, 7, '#fbbf24'); r(lx - 2, 129, 6, 5, '#fef08a');
+    p.fillStyle = 'rgba(251, 191, 36, 0.28)'; p.fillRect(lx - 5, 160, 12, 12);
+  }
+  p.drawImage(Assets.trees.broad, 8, 108);
+  p.drawImage(Assets.trees.broad, 438, 108);
+
+  const px = Math.floor((t * 0.65) % (PW + 30)) - 15;
+  drawSpriteChar(px, 142, { shirt: '#f6ad55', walk: t, happy: true });
+  drawSpriteChar(110, 140, { shirt: '#ec4899', hair: '#1a202c', happy: true });
+  drawSpriteChar(132, 142, { shirt: '#38a169', hair: '#5c3116', happy: true });
+  drawSpriteChar(350, 140, { shirt: '#60a5fa', hair: '#2d3748', happy: true });
+}
+
+function drawSpainEnding(t) {
+  r(0, 0, PW, 96, '#9a3412'); r(0, 44, PW, 52, '#ea580c'); r(0, 76, PW, 28, '#fb923c');
+  drawCobble(0, 102, PW, PH - 102, true);
+  p.drawImage(Assets.houses.es, 14, 52);
+  p.drawImage(Assets.houses.es, 118, 46);
+  p.drawImage(Assets.houses.es, 290, 46);
+  p.drawImage(Assets.houses.es, 394, 52);
+
+  const flagCols = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
+  for (let x = 10; x < PW - 10; x += 16) {
+    const sag = Math.round(Math.sin((x / PW) * Math.PI) * 18 + Math.sin(t * 0.06 + x * 0.05) * 1.5);
+    r(x, 36 + sag, 10, 8, flagCols[(x / 16) % flagCols.length | 0]);
+    r(x + 4, 34 + sag, 2, 2, '#fef08a');
+  }
+  r(214, 134, 52, 26, '#7b8794'); r(218, 138, 44, 18, '#38bdf8');
+  r(238, 122 + Math.round(Math.sin(t * 0.16) * 2), 4, 18, '#bae6fd');
+
+  const hop = Math.round(Math.abs(Math.sin(t * 0.14)) * 4);
+  drawSpriteChar(240, 178 - hop, { shirt: '#f6ad55', happy: true, walk: t });
+  drawSpriteChar(180, 174 - Math.round(hop * 0.7), { shirt: '#ef4444', happy: true, walk: t + 8, hat: '#d97706' });
+  drawSpriteChar(300, 174 - Math.round(hop * 0.8), { shirt: '#3b82f6', happy: true, walk: t + 14 });
+  drawSpriteChar(126, 168, { shirt: '#22c55e', happy: true, walk: t + 4 });
+  drawSpriteChar(354, 168, { shirt: '#ec4899', happy: true, walk: t + 11 });
+
+  for (let i = 0; i < 16; i++) {
+    const lx = (i * 37 + Math.sin(t * 0.03 + i) * 10) % PW;
+    const ly = PH - ((i * 23 + Math.floor(t * 0.4)) % PH);
+    r(lx, ly, 3, 4, '#fbbf24'); r(lx + 1, ly + 1, 1, 2, '#fef9c3');
+  }
+}
+
+function drawFinalEnding(t) {
+  r(0, 0, PW, PH, '#111827');
+  for (let i = 0; i < 65; i++) {
+    r((i * 47) % PW, (i * 31) % 140, 1, 1, Math.sin(t * 0.09 + i) > 0 ? '#fef08a' : '#475569');
+  }
+  drawGrassField(0, 150, PW, PH - 150, 'lush');
+  drawWater(155, 178, 170, 82, t, true);
+  // Connecting Wooden Bridge between Korea & Spain
+  r(148, 198, 184, 22, '#3d2415'); r(150, 200, 180, 18, '#b8763b');
+  for (let bx = 156; bx < 326; bx += 12) r(bx, 200, 2, 18, '#7c4321');
+  p.drawImage(Assets.houses.kr_1, 24, 114);
+  p.drawImage(Assets.houses.es, 384, 112);
+  p.drawImage(Assets.trees.cherry, 104, 126);
+  p.drawImage(Assets.trees.olive, 342, 126);
+  // Citizens waving together on the bridge
+  drawSpriteChar(215, 206, { shirt: '#3b82f6', happy: true, walk: t });
+  drawSpriteChar(240, 206, { shirt: '#f6ad55', happy: true, walk: t + 5 });
+  drawSpriteChar(265, 206, { shirt: '#ef4444', happy: true, walk: t + 10 });
+  for (let i = 0; i < 22; i++) {
+    const lx = (i * 29 + Math.sin(t * 0.03 + i) * 8) % PW;
+    const ly = PH - ((i * 19 + Math.floor(t * 0.45)) % PH);
+    r(lx, ly, 3, 4, '#fbbf24'); r(lx + 1, ly + 1, 1, 2, '#fff9c4');
+  }
+}
+
+/* ============================================================================
+   6. STAGE 1: 사라지는 이웃 (한국 - 사회적 고립)
+   ============================================================================ */
+const Stage1 = {
+  player: { x: 88, y: 145, speed: 1.7, walk: 0, carrying: null },
+  items: [
+    { id: 'food', name: '식료품', x: 36, y: 74 },
+    { id: 'medicine', name: '약', x: 36, y: 102 },
+    { id: 'book', name: '책', x: 36, y: 130 },
+    { id: 'bulb', name: '전구', x: 36, y: 158 },
+    { id: 'goods', name: '생활용품', x: 36, y: 186 },
+    { id: 'blanket', name: '따뜻한 담요', x: 36, y: 214 }
+  ],
+  npcs: [], deliveredCount: 0, hearts: [],
+
+  init() {
+    this.player = { x: 88, y: 145, speed: 1.7, walk: 0, carrying: null };
+    this.deliveredCount = 0; this.hearts = [];
+    this.npcs = [
+      { id: 1, name: '김 할머니', x: 175, y: 94, need: 'medicine', known: false, done: false, shirt: '#805ad5', hair: '#e2e8f0', thanks: '고마워요, 약 덕분에 한결 나아질 것 같아요!' },
+      { id: 2, name: '박 청년', x: 325, y: 94, need: 'food', known: false, done: false, shirt: '#3182ce', hair: '#1a202c', thanks: '따뜻한 식료품 정말 감사합니다!' },
+      { id: 3, name: '이 어르신', x: 422, y: 152, need: 'blanket', known: false, done: false, shirt: '#2f855a', hair: '#cbd5e0', thanks: '담요가 정말 포근하네요. 찾아와 줘서 고마워요.' },
+      { id: 4, name: '최 학생', x: 190, y: 216, need: 'book', known: false, done: false, shirt: '#dd6b20', hair: '#2d3748', thanks: '읽고 싶던 책이에요! 큰 힘이 됩니다.' },
+      { id: 5, name: '정 이웃', x: 345, y: 216, need: 'bulb', known: false, done: false, shirt: '#d53f8c', hair: '#4a2e1b', thanks: '어두웠던 방이 환해졌어요. 감사합니다!' }
+    ];
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    Game.setHUD(true, {
+      world: 'KR', worldName: 'KOREA WORLD', stageTitle: STAGE_INFO[1].title,
+      progress: `전달 완료: ${this.deliveredCount} / ${this.npcs.length}`, showTimer: false
+    });
+  },
+
+  update() {
+    let dx = 0, dy = 0;
+    if (Game.keys['ArrowLeft'] || Game.keys['KeyA']) dx -= 1;
+    if (Game.keys['ArrowRight'] || Game.keys['KeyD']) dx += 1;
+    if (Game.keys['ArrowUp'] || Game.keys['KeyW']) dy -= 1;
+    if (Game.keys['ArrowDown'] || Game.keys['KeyS']) dy += 1;
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      this.player.x = Math.max(64, Math.min(PW - 16, this.player.x + (dx / len) * this.player.speed));
+      this.player.y = Math.max(36, Math.min(PH - 16, this.player.y + (dy / len) * this.player.speed));
+      this.player.walk++;
+    }
+    this.hearts.forEach(h => { h.y -= 0.4; h.life--; });
+    this.hearts = this.hearts.filter(h => h.life > 0);
+  },
+
+  interact() {
+    for (const it of this.items) {
+      if (Math.hypot(this.player.x - it.x, this.player.y - it.y) < 42) {
+        this.player.carrying = it; AudioFX.play('pickup');
+        Game.showToast(`[${it.name}]을(를) 챙겼습니다! 필요한 이웃에게 전달하세요.`); return;
+      }
+    }
+    for (const npc of this.npcs) {
+      if (Math.hypot(this.player.x - npc.x, this.player.y - npc.y) < 36) { this.talkToNPC(npc); return; }
+    }
+  },
+
+  onClick(x, y) {
+    for (const it of this.items) {
+      if (Math.hypot(x - it.x, y - it.y) < 15) {
+        if (Math.hypot(this.player.x - it.x, this.player.y - it.y) < 75) {
+          this.player.carrying = it; AudioFX.play('pickup'); Game.showToast(`[${it.name}]을(를) 챙겼습니다!`);
+        } else Game.showToast('테이블 가까이로 이동해서 클릭해 주세요!');
+        return;
+      }
+    }
+    for (const npc of this.npcs) {
+      if (Math.hypot(x - npc.x, y - npc.y) < 22) {
+        if (Math.hypot(this.player.x - npc.x, this.player.y - npc.y) < 55) this.talkToNPC(npc);
+        else Game.showToast(`${npc.name} 가까이로 이동해 주세요!`);
+        return;
+      }
+    }
+  },
+
+  talkToNPC(npc) {
+    if (npc.done) { Game.showToast(`${npc.name}: "${npc.thanks}"`); return; }
+    const neededItem = this.items.find(i => i.id === npc.need);
+    if (!npc.known) {
+      npc.known = true; AudioFX.play('click');
+      Game.showToast(`${npc.name}: "${neededItem.name}이(가) 필요해요..." (왼쪽 테이블에서 가져오세요)`); return;
+    }
+    if (this.player.carrying && this.player.carrying.id === npc.need) {
+      npc.done = true; this.player.carrying = null; this.deliveredCount++;
+      AudioFX.play('deliver'); this.hearts.push({ x: npc.x, y: npc.y - 16, life: 60 });
+      Game.showToast(`${npc.name}: "${npc.thanks}"`); this.updateHUD();
+      if (this.deliveredCount >= this.npcs.length) setTimeout(() => Game.completeStage(1, '5명의 이웃과 연결 완료'), 800);
+    } else {
+      AudioFX.play('click'); Game.showToast(`${npc.name}에게 필요한 물건은 [${neededItem.name}]입니다!`);
+    }
+  },
+
+  draw() {
+    const warmth = this.deliveredCount / this.npcs.length;
+    drawGrassField(0, 23, PW, PH - 23, 'lush');
+    drawDirtPath(68, 128, 370, 28);
+    drawDirtPath(162, 74, 28, 166);
+    drawDirtPath(312, 74, 28, 166);
+
+    p.drawImage(Assets.houses['kr_' + (this.npcs[0].done ? 1 : 0)], 126, 30);
+    p.drawImage(Assets.houses['kr_' + (this.npcs[1].done ? 1 : 0)], 278, 30);
+    p.drawImage(Assets.houses['kr_' + (this.npcs[2].done ? 1 : 0)], 386, 86);
+    p.drawImage(Assets.houses['kr_' + (this.npcs[3].done ? 1 : 0)], 134, 162);
+    p.drawImage(Assets.houses['kr_' + (this.npcs[4].done ? 1 : 0)], 294, 162);
+
+    p.drawImage(Assets.trees.cherry, 224, 44);
+    p.drawImage(Assets.trees.pine, 238, 184);
+    p.drawImage(Assets.trees.pine, 434, 198);
+    drawFenceH(198, 76, 72);
+
+    // Supply Table
+    r(10, 56, 52, 178, '#3d2415'); r(12, 58, 48, 174, '#8b4d24'); r(14, 60, 44, 170, '#b8763b');
+    this.items.forEach(it => {
+      r(it.x - 16, it.y - 10, 32, 20, '#fae8c8');
+      p.drawImage(Assets.items[it.id], it.x - 6, it.y - 5);
+    });
+
+    this.npcs.forEach(npc => {
+      drawSpriteChar(npc.x, npc.y, { shirt: npc.shirt, hair: npc.hair, happy: npc.done });
+      if (!npc.done) {
+        r(npc.x - 10, npc.y - 30, 20, 16, '#3d2415'); r(npc.x - 9, npc.y - 29, 18, 14, '#fffdf7');
+        if (npc.known) p.drawImage(Assets.items[npc.need], npc.x - 6, npc.y - 27);
+      }
+    });
+
+    drawSpriteChar(this.player.x, this.player.y, { shirt: '#f6ad55', walk: this.player.walk, happy: this.deliveredCount > 0 });
+    if (this.player.carrying) {
+      r(this.player.x - 8, this.player.y - 28, 16, 14, '#fffdf7');
+      p.drawImage(Assets.items[this.player.carrying.id], this.player.x - 6, this.player.y - 26);
+    }
+
+    if (warmth < 1) {
+      p.fillStyle = `rgba(22, 40, 75, ${(1 - warmth) * 0.34})`;
+      p.fillRect(0, 23, PW, PH - 23);
+    } else {
+      // Butterflies appear when village warms up!
+      for (let i = 0; i < 4; i++) {
+        const bx = 110 + ((i * 95 + Math.floor(Game.tick * 0.5)) % 330);
+        const by = 80 + Math.sin(Game.tick * 0.08 + i * 2) * 35 + i * 25;
+        r(bx, by, 3, 2, i % 2 ? '#fff380' : '#ff85a1');
+      }
+    }
+
+    flushPixelBuffer();
+    hiText('물품 테이블', 72, 102, '#fff6e0', 13, 'center', '#3d2415');
+    this.npcs.forEach(npc => {
+      hiText(npc.name, npc.x * 2, npc.y * 2 + 28, '#2c1810', 12, 'center', '#fffdf7');
+      if (!npc.done && !npc.known) hiText('?', npc.x * 2, npc.y * 2 - 38, '#c43c2b', 16, 'center', null);
+      if (npc.done) hiText('♥', npc.x * 2, npc.y * 2 - 32, '#e53935', 16, 'center', null);
+    });
+    this.hearts.forEach(h => hiText('♥', h.x * 2, h.y * 2, '#e53935', 18, 'center', null));
+  }
+};
+
+/* ============================================================================
+   7. STAGE 2: 모두를 위한 길 (한국 - 장애인 이동권 · 난이도 상향 & 전략성 강화)
+   ============================================================================ */
+const Stage2 = {
+  player: { x: 26, y: 234, speed: 1.5, walk: 0, stunTimer: 0 },
+  timeLeft: 55,
+  checkpointReached: false,
+  checkpoint: { x: 226, y: 66, w: 34, h: 28 }, // 지하철 환승 통로
+  goal: { x: 432, y: 212, w: 36, h: 36 },      // 시립 도서관
+  obstacles: [],
+  ramps: [],
+  elevators: [],
+  crosswalk: { x: 280, y: 112, w: 30, h: 52, green: true, timer: 0 },
+  movers: [],
+  waitEl: null,
+  waitProgress: 0,
+  bumpMsg: '', bumpTimer: 0,
+
+  init() {
+    this.player = { x: 26, y: 234, speed: 1.5, walk: 0, stunTimer: 0 };
+    this.timeLeft = 55;
+    this.checkpointReached = false;
+    this.waitEl = null; this.waitProgress = 0;
+    this.bumpMsg = ''; this.bumpTimer = 0;
+
+    // Impassable urban barriers (curbs, stairs, construction fence, illegal parking, broken elevator)
+    this.obstacles = [
+      { x: 80, y: 162, w: 20, h: 108, kind: 'curb', msg: '턱이 너무 높아요!' },
+      { x: 80, y: 24, w: 20, h: 98, kind: 'stairs', msg: '계단뿐이라 갈 수 없어요!' },
+      { x: 174, y: 24, w: 22, h: 162, kind: 'fence', msg: '공사 펜스로 막혀 있어요!' },
+      { x: 174, y: 224, w: 22, h: 46, kind: 'car', msg: '불법 주차 차량이 길을 막고 있어요!' },
+      { x: 280, y: 24, w: 24, h: 88, kind: 'stairs', msg: '지하철 계단 출구라 진입 불가!' },
+      { x: 280, y: 164, w: 24, h: 106, kind: 'curb', msg: '높은 보도 턱! 경사로를 찾아야 해요!' },
+      { x: 374, y: 92, w: 22, h: 178, kind: 'stairs', msg: '계단뿐이라 갈 수 없어요!' }
+    ];
+
+    this.ramps = [
+      { x: 80, y: 122, w: 20, h: 40 },
+      { x: 174, y: 186, w: 22, h: 38 },
+      { x: 374, y: 52, w: 22, h: 40 }
+    ];
+
+    this.elevators = [
+      { x: 46, y: 66, targetX: 138, targetY: 66, broken: true, label: '점검 중' },
+      { x: 244, y: 226, targetX: 244, targetY: 82, broken: false, label: '환승 EV' },
+      { x: 336, y: 224, targetX: 416, targetY: 72, broken: false, label: '도서관 EV' }
+    ];
+
+    // Moving urban hazards: delivery scooter & hurried pedestrians
+    this.movers = [
+      { type: 'scooter', x: 134, y: 46, vx: 0, vy: 1.35, minY: 42, maxY: 235 },
+      { type: 'ped', x: 336, y: 190, vx: 0, vy: -1.1, minY: 50, maxY: 205 },
+      { type: 'scooter', x: 418, y: 100, vx: 0, vy: 1.45, minY: 88, maxY: 196 }
+    ];
+
+    this.crosswalk = { x: 280, y: 112, w: 24, h: 52, green: true, timer: 0 };
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    Game.setHUD(true, {
+      world: 'KR', worldName: 'KOREA WORLD', stageTitle: STAGE_INFO[2].title,
+      progress: this.checkpointReached ? '경유지 통과 ✓ → 시립 도서관으로!' : '1차 경유지: 지하철 환승 통로',
+      showTimer: true, time: this.timeLeft
+    });
+  },
+
+  update() {
+    this.timeLeft -= 1 / 60;
+    if (this.timeLeft <= 0) {
+      this.timeLeft = 0; Game.stageActive = false; AudioFX.play('fail');
+      Game.setUI(`
+        <div class="overlay-backdrop">
+          <div class="overlay-card" style="width:460px; text-align:center;">
+            <h2>⏰ 시간이 초과되었습니다</h2>
+            <p style="font-size:13.5px;">접근성 시설이 부족하고 보행 방해 요소가 많은 도시에서는 짧은 거리도 우회하는 데 많은 시간이 걸립니다.</p>
+            <button class="px-btn primary" onclick="Game.startStage(2)">다시 도전하기</button>
+          </div>
+        </div>
+      `);
+      return;
+    }
+    if (Game.tick % 10 === 0) this.updateHUD();
+    if (this.bumpTimer > 0) this.bumpTimer--;
+
+    // Traffic light cycle (3.5s green, 2.5s red)
+    this.crosswalk.timer++;
+    const cycle = this.crosswalk.timer % 360;
+    this.crosswalk.green = cycle < 210;
+
+    // Update moving scooter & pedestrians
+    this.movers.forEach(m => {
+      m.y += m.vy;
+      if (m.y < m.minY || m.y > m.maxY) m.vy *= -1;
+      if (this.player.stunTimer <= 0 && !this.waitEl && Math.hypot(this.player.x - m.x, this.player.y - m.y) < 13) {
+        this.player.stunTimer = 90; // 1.5s stun
+        this.player.x = Math.max(14, this.player.x - 10);
+        AudioFX.play('fail');
+        this.bumpMsg = m.type === 'scooter' ? '배달 오토바이와 충돌! (1.5초 정지)' : '행인과 부딪혔어요! (1.5초 정지)';
+        this.bumpTimer = 85;
+      }
+    });
+
+    // Elevator 1.2s wait gauge
+    if (this.waitEl) {
+      this.waitProgress += 1 / 72; // ~1.2s at 60fps
+      if (this.waitProgress >= 1) {
+        this.player.x = this.waitEl.targetX;
+        this.player.y = this.waitEl.targetY;
+        AudioFX.play('deliver');
+        Game.showToast(`${this.waitEl.label} 탑승 완료!`);
+        this.waitEl = null; this.waitProgress = 0;
+      }
+      return;
+    }
+
+    if (this.player.stunTimer > 0) { this.player.stunTimer--; return; }
+
+    let dx = 0, dy = 0;
+    if (Game.keys['ArrowLeft'] || Game.keys['KeyA']) dx -= 1;
+    if (Game.keys['ArrowRight'] || Game.keys['KeyD']) dx += 1;
+    if (Game.keys['ArrowUp'] || Game.keys['KeyW']) dy -= 1;
+    if (Game.keys['ArrowDown'] || Game.keys['KeyS']) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      const nx = Math.max(12, Math.min(PW - 12, this.player.x + (dx / len) * this.player.speed));
+      const ny = Math.max(33, Math.min(PH - 12, this.player.y + (dy / len) * this.player.speed));
+
+      let blockedMsg = null;
+      for (const ob of this.obstacles) {
+        if (nx + 7 > ob.x && nx - 7 < ob.x + ob.w && ny + 7 > ob.y && ny - 7 < ob.y + ob.h) {
+          blockedMsg = ob.msg; break;
+        }
+      }
+      // Red light blocks crosswalk
+      const cw = this.crosswalk;
+      if (!blockedMsg && !cw.green && nx + 7 > cw.x && nx - 7 < cw.x + cw.w && ny + 7 > cw.y && ny - 7 < cw.y + cw.h) {
+        blockedMsg = '빨간불입니다! 초록불을 기다리세요!';
+      }
+
+      if (!blockedMsg) {
+        this.player.x = nx; this.player.y = ny; this.player.walk++;
+      } else if (this.bumpTimer <= 0) {
+        AudioFX.play('fail');
+        this.bumpMsg = blockedMsg; this.bumpTimer = 65;
+      }
+    }
+
+    // Auto-trigger working elevator when stepping right onto it
+    for (const el of this.elevators) {
+      if (Math.hypot(this.player.x - el.x, this.player.y - el.y) < 16) {
+        if (el.broken) {
+          if (this.bumpTimer <= 0) { AudioFX.play('fail'); this.bumpMsg = '엘리베이터 점검 중! 다른 길을 찾으세요!'; this.bumpTimer = 70; }
+        } else {
+          this.waitEl = el; this.waitProgress = 0; AudioFX.play('click');
+        }
+      }
+    }
+
+    // Checkpoint check
+    const cp = this.checkpoint;
+    if (!this.checkpointReached && this.player.x > cp.x - 4 && this.player.x < cp.x + cp.w + 4 && this.player.y > cp.y - 4 && this.player.y < cp.y + cp.h + 4) {
+      this.checkpointReached = true; AudioFX.play('deliver');
+      Game.showToast('✓ 지하철 환승 통로 통과! 이제 시립 도서관으로 이동하세요.');
+      this.updateHUD();
+    }
+
+    // Goal check
+    const g = this.goal;
+    if (this.player.x > g.x - 4 && this.player.x < g.x + g.w + 4 && this.player.y > g.y - 4 && this.player.y < g.y + g.h + 4) {
+      if (this.checkpointReached) {
+        Game.completeStage(2, `${Math.round(55 - this.timeLeft)}초 만에 도심 접근성 챌린지 완료`);
+      } else if (this.bumpTimer <= 0) {
+        AudioFX.play('fail'); this.bumpMsg = '먼저 지하철 환승 통로(경유지)를 거쳐야 해요!'; this.bumpTimer = 75;
+      }
+    }
+  },
+
+  interact() {
+    for (const el of this.elevators) {
+      if (Math.hypot(this.player.x - el.x, this.player.y - el.y) < 28) {
+        if (el.broken) { AudioFX.play('fail'); this.bumpMsg = '점검 중인 엘리베이터입니다!'; this.bumpTimer = 65; }
+        else { this.waitEl = el; this.waitProgress = 0; AudioFX.play('click'); }
+        return;
+      }
+    }
+  },
+
+  onClick(x, y) {
+    for (const el of this.elevators) {
+      if (Math.hypot(x - el.x, y - el.y) < 18 && Math.hypot(this.player.x - el.x, this.player.y - el.y) < 34) this.interact();
+    }
+  },
+
+  draw() {
+    drawCobble(0, 23, PW, PH - 23, false);
+
+    // Crosswalk Stripes + Traffic Light
+    const cw = this.crosswalk;
+    r(cw.x, cw.y, cw.w, cw.h, '#334155');
+    for (let sy = cw.y + 4; sy < cw.y + cw.h - 4; sy += 9) r(cw.x + 3, sy, cw.w - 6, 4, '#f8fafc');
+    // Traffic light post
+    r(cw.x + 6, cw.y - 14, 12, 14, '#1e293b');
+    r(cw.x + 9, cw.y - 12, 6, 4, cw.green ? '#475569' : '#ef4444');
+    r(cw.x + 9, cw.y - 6, 6, 4, cw.green ? '#22c55e' : '#475569');
+
+    // Ramps
+    this.ramps.forEach(rm => {
+      r(rm.x, rm.y, rm.w, rm.h, '#1b5e20');
+      r(rm.x + 1, rm.y + 1, rm.w - 2, rm.h - 2, '#4caf50');
+      r(rm.x + 2, rm.y + 3, rm.w - 4, 2, '#a5d6a7');
+      r(rm.x + 2, rm.y + rm.h - 5, rm.w - 4, 2, '#a5d6a7');
+    });
+
+    // Obstacles
+    this.obstacles.forEach(ob => {
+      if (ob.kind === 'fence') {
+        r(ob.x, ob.y, ob.w, ob.h, '#78350f');
+        for (let sy = ob.y + 2; sy < ob.y + ob.h - 4; sy += 10) {
+          r(ob.x + 2, sy, ob.w - 4, 4, '#facc15'); r(ob.x + 2, sy + 4, ob.w - 4, 3, '#1f2937');
+        }
+      } else if (ob.kind === 'car') {
+        r(ob.x, ob.y, ob.w, ob.h, '#1e293b'); r(ob.x + 2, ob.y + 3, ob.w - 4, ob.h - 6, '#dc2626');
+        r(ob.x + 4, ob.y + 9, ob.w - 8, 12, '#93c5fd');
+      } else {
+        r(ob.x, ob.y, ob.w, ob.h, '#591616'); r(ob.x + 1, ob.y + 1, ob.w - 2, ob.h - 2, '#c62828');
+        for (let sy = ob.y + 5; sy < ob.y + ob.h - 4; sy += 7) r(ob.x + 3, sy, ob.w - 6, 2, '#ef9a9a');
+      }
+    });
+
+    // Elevators
+    this.elevators.forEach(el => {
+      r(el.x - 11, el.y - 11, 22, 22, el.broken ? '#475569' : '#1e3a5f');
+      r(el.x - 9, el.y - 9, 18, 18, el.broken ? '#94a3b8' : '#3b82f6');
+      r(el.x - 7, el.y - 7, 14, 14, el.broken ? '#cbd5e1' : '#93c5fd');
+      if (el.broken) { r(el.x - 6, el.y - 2, 12, 4, '#dc2626'); }
+    });
+
+    // Checkpoint (Subway Transfer)
+    const cp = this.checkpoint;
+    r(cp.x, cp.y, cp.w, cp.h, this.checkpointReached ? '#166534' : '#1e40af');
+    r(cp.x + 2, cp.y + 2, cp.w - 4, cp.h - 4, this.checkpointReached ? '#4ade80' : '#60a5fa');
+
+    // Goal (City Library)
+    const g = this.goal;
+    r(g.x, g.y, g.w, g.h, '#5c3116'); r(g.x + 2, g.y + 2, g.w - 4, g.h - 4, '#ffd166');
+    r(g.x + 4, g.y + 4, g.w - 8, g.h - 8, '#fff3b0');
+
+    // Moving Hazards
+    this.movers.forEach(m => {
+      if (m.type === 'scooter') {
+        r(m.x - 6, m.y - 8, 12, 16, '#1f2937');
+        r(m.x - 4, m.y - 6, 8, 12, '#f97316');
+        r(m.x - 3, m.y - 2, 6, 5, '#fef08a');
+      } else {
+        drawSpriteChar(m.x, m.y, { shirt: '#64748b', walk: Game.tick });
+      }
+    });
+
+    // Wheelchair Player
+    drawSpriteChar(this.player.x, this.player.y, {
+      shirt: '#2563eb', wheelchair: true, walk: this.player.walk, stunned: this.player.stunTimer > 0
+    });
+
+    // Elevator Wait Gauge
+    if (this.waitEl) {
+      r(this.player.x - 14, this.player.y - 24, 28, 6, '#1e293b');
+      r(this.player.x - 13, this.player.y - 23, Math.round(26 * this.waitProgress), 4, '#4ade80');
+    }
+
+    flushPixelBuffer();
+
+    this.ramps.forEach(rm => hiText('경사로', (rm.x + rm.w / 2) * 2, (rm.y + rm.h / 2) * 2 + 4, '#fff', 11, 'center', '#1b5e20'));
+    this.elevators.forEach(el => hiText(el.broken ? '점검중' : 'EV', el.x * 2, el.y * 2 + 4, '#fff', 11, 'center', '#1e293b'));
+    hiText(this.checkpointReached ? '환승통로✓' : '1.환승통로', (cp.x + cp.w / 2) * 2, (cp.y + cp.h / 2) * 2 + 4, '#fff', 11, 'center', '#1e3a5f');
+    hiText('2.시립도서관', (g.x + g.w / 2) * 2, (g.y + g.h / 2) * 2 + 4, '#2c1810', 11, 'center', '#fff');
+
+    if (this.bumpTimer > 0) {
+      hiText(this.bumpMsg, Math.max(120, Math.min(840, this.player.x * 2)), Math.max(70, this.player.y * 2 - 42), '#c62828', 13, 'center', '#fff5f5');
+    }
+  }
+};
+
+/* ============================================================================
+   8. STAGE 3: 기울어진 출발선 (한국 - 교육격차)
+   ============================================================================ */
+const Stage3 = {
+  budget: 100, selectedRes: 'space',
+  resources: [
+    { id: 'space', name: '스터디 공간 지원', cost: 25 },
+    { id: 'mentor', name: '학습 교재·멘토링', cost: 25 },
+    { id: 'device', name: '디지털 기기 대여', cost: 30 },
+    { id: 'care', name: '방과 후 돌봄·교육', cost: 20 },
+    { id: 'snack', name: '일괄 문구·간식', cost: 20 }
+  ],
+  students: [],
+
+  init() {
+    this.budget = 100; this.selectedRes = 'space';
+    this.students = [
+      { id: 0, name: '민수', need: 'space', assigned: null, bubble: '집이 좁고 시끄러워서 집중해서 공부할 공간이 부족해요.' },
+      { id: 1, name: '지은', need: 'mentor', assigned: null, bubble: '학원에 다니기 어려워 모르는 문제를 질문할 곳이 없어요.' },
+      { id: 2, name: '현우', need: 'device', assigned: null, bubble: '온라인 강의를 들을 노트북이나 태블릿이 없어요.' },
+      { id: 3, name: '서연', need: 'care', assigned: null, bubble: '부모님이 늦게 오셔서 방과 후 혼자 있는 시간이 많아요.' }
+    ];
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    const cnt = this.students.filter(s => s.assigned).length;
+    Game.setHUD(true, {
+      world: 'KR', worldName: 'KOREA WORLD', stageTitle: STAGE_INFO[3].title,
+      progress: `지원 배분: ${cnt} / 4 · 남은 예산: ${this.budget}코인`, showTimer: false
+    });
+  },
+
+  selectRes(id) { AudioFX.play('click'); this.selectedRes = id; this.renderUI(); },
+
+  assignTo(idx) {
+    const st = this.students[idx];
+    if (st.assigned) {
+      const prev = this.resources.find(r => r.id === st.assigned);
+      this.budget += prev.cost; st.assigned = null; AudioFX.play('click');
+      this.updateHUD(); this.renderUI(); return;
+    }
+    const res = this.resources.find(r => r.id === this.selectedRes);
+    if (!res) return;
+    if (this.budget < res.cost) { AudioFX.play('fail'); Game.showToast('남은 예산이 부족합니다!'); return; }
+    st.assigned = res.id; this.budget -= res.cost; AudioFX.play('pickup');
+    this.updateHUD(); this.renderUI();
+  },
+
+  evaluate() {
+    if (this.students.some(s => !s.assigned)) { AudioFX.play('fail'); Game.showToast('4명의 학생 모두에게 지원을 배분해 주세요!'); return; }
+    if (this.students.every(s => s.assigned === s.need)) {
+      Game.completeStage(3, '모든 학생 맞춤형 지원 완료');
+    } else {
+      AudioFX.play('fail');
+      const feedback = this.students.map(s => {
+        const ok = s.assigned === s.need;
+        const r = this.resources.find(x => x.id === s.assigned);
+        return `<li><b>${s.name}</b> (${r.name}): <span style="color:${ok ? '#2e7d32' : '#c62828'};">${ok ? '적절한 지원!' : '실제 필요와 맞지 않아요'}</span></li>`;
+      }).join('');
+      Game.setUI(`
+        <div class="overlay-backdrop">
+          <div class="overlay-card" style="width:540px;">
+            <h3 style="margin-top:0;">📊 교육 지원 배분 결과</h3>
+            <p style="font-size:13px;">일부 학생에게 가장 필요한 지원이 전달되지 않았습니다. 학생의 말풍선을 다시 확인해 보세요!</p>
+            <ul style="font-size:13.5px; line-height:1.7;">${feedback}</ul>
+            <div style="text-align:right;"><button class="px-btn primary" onclick="Stage3.renderUI()">다시 배분하기</button></div>
+          </div>
+        </div>
+      `);
+    }
+  },
+
+  renderUI() {
+    const cards = this.students.map((s, idx) => {
+      const assignedRes = s.assigned ? this.resources.find(r => r.id === s.assigned) : null;
+      return `
+        <div class="s3-card">
+          <div>
+            <div style="font-size:14px; color:#2c6eb5;">🎒 ${s.name}</div>
+            <div class="s3-bubble">"${s.bubble}"</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px; color:#7c421c; margin-bottom:4px;">배분된 지원:</div>
+            <button class="px-btn sm ${assignedRes ? 'green' : ''}" style="width:100%;" onclick="Stage3.assignTo(${idx})">
+              ${assignedRes ? `✓ ${assignedRes.name} (취소)` : '+ 선택한 지원 배분'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    const resBtns = this.resources.map(r => `
+      <button class="res-chip ${this.selectedRes === r.id ? 'selected' : ''}" onclick="Stage3.selectRes('${r.id}')">
+        ${r.name} (${r.cost}코인)
+      </button>
+    `).join('');
+    Game.setUI(`
+      <div class="s3-panel">
+        <div class="s3-students">${cards}</div>
+        <div class="s3-resources">
+          <div>
+            <div style="font-size:12px; margin-bottom:5px;">💰 남은 예산: <b style="color:#fff380; font-size:15px;">${this.budget}코인</b></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${resBtns}</div>
+          </div>
+          <button class="px-btn primary" onclick="Stage3.evaluate()">배분 완료 ✓</button>
+        </div>
+      </div>
+    `);
+  },
+
+  draw() {
+    r(0, 23, PW, 100, '#f7e6c4');
+    r(0, 123, PW, PH - 123, '#c88a4b');
+    for (let y = 123; y < PH; y += 10) r(0, y, PW, 1, '#9c622b');
+    r(150, 32, 180, 62, '#5c3116'); r(154, 36, 172, 54, '#24593a');
+    [20, 390].forEach(bx => {
+      r(bx, 42, 68, 76, '#5c3116'); r(bx + 3, 45, 62, 70, '#8b4d24');
+      for (let sy = 50; sy < 110; sy += 16) {
+        r(bx + 5, sy + 10, 58, 3, '#5c3116');
+        r(bx + 8, sy + 2, 6, 8, '#ef5350'); r(bx + 16, sy + 1, 6, 9, '#42a5f5');
+        r(bx + 24, sy + 3, 6, 7, '#66bb6a'); r(bx + 36, sy + 2, 6, 8, '#ffd54f');
+      }
+    });
+    flushPixelBuffer();
+  }
+};
+
+/* ============================================================================
+   9. STAGE 4: 첫 번째 일자리 (스페인 - 청년 실업)
+   ============================================================================ */
+const Stage4 = {
+  timeLeft: 60, offers: 0, goalOffers: 2, mySkill: '디지털·관광 서비스',
+  jobs: [], spawnTimer: 0,
+  logMsg: '내 적성(디지털·관광 서비스)에 맞는 공고를 빠르게 찾아 지원하세요!',
+  jobPool: [
+    { title: '마드리드 관광 안내원', skill: '디지털·관광 서비스', match: true, seats: 2, applicants: 6 },
+    { title: '로컬 카페 웹 디자이너', skill: '디지털·관광 서비스', match: true, seats: 1, applicants: 8 },
+    { title: '문화센터 디지털 매니저', skill: '디지털·관광 서비스', match: true, seats: 2, applicants: 9 },
+    { title: '대기업 금융 애널리스트', skill: '금융·회계 경력 5년', match: false, seats: 1, applicants: 48 },
+    { title: '물류 창고 야간 관리자', skill: '물류·운송 경력', match: false, seats: 1, applicants: 32 },
+    { title: '호텔 프론트 인턴', skill: '디지털·관광 서비스', match: true, seats: 1, applicants: 29 }
+  ],
+
+  init() {
+    this.timeLeft = 60; this.offers = 0; this.jobs = []; this.spawnTimer = 0;
+    this.logMsg = '내 적성(디지털·관광 서비스)에 맞는 공고를 빠르게 찾아 지원하세요!';
+    this.spawnJob(); this.spawnJob(); this.spawnJob();
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    Game.setHUD(true, {
+      world: 'ES', worldName: 'SPAIN WORLD', stageTitle: STAGE_INFO[4].title,
+      progress: `취업 성공: ${this.offers} / ${this.goalOffers}`, showTimer: true, time: this.timeLeft
+    });
+  },
+
+  spawnJob() {
+    if (this.jobs.length >= 3) return;
+    const tpl = this.jobPool[Math.floor(Math.random() * this.jobPool.length)];
+    this.jobs.push({ uid: Math.random().toString(36).slice(2), ...tpl, maxTime: 9, time: 9 });
+  },
+
+  apply(uid) {
+    const idx = this.jobs.findIndex(j => j.uid === uid);
+    if (idx === -1) return;
+    const job = this.jobs[idx]; this.jobs.splice(idx, 1);
+
+    if (!job.match) {
+      AudioFX.play('fail'); this.logMsg = `❌ [${job.title}] 불합격: 요구 경력/적성이 맞지 않습니다.`;
+    } else if (job.applicants > 20 && Math.random() < 0.65) {
+      AudioFX.play('fail'); this.logMsg = `😥 [${job.title}] 경쟁 탈락: 지원자(${job.applicants}명)가 너무 많아 마감되었습니다.`;
+    } else {
+      AudioFX.play('deliver'); this.offers++;
+      this.logMsg = `🎉 [${job.title}] 최종 합격! (${this.offers}/${this.goalOffers})`;
+      this.updateHUD();
+      if (this.offers >= this.goalOffers) { Game.completeStage(4, `${Math.round(60 - this.timeLeft)}초 만에 취업 성공`); return; }
+    }
+    this.spawnJob(); this.renderUI();
+  },
+
+  update() {
+    this.timeLeft -= 1 / 60;
+    if (this.timeLeft <= 0) {
+      Game.stageActive = false; AudioFX.play('fail');
+      Game.setUI(`
+        <div class="overlay-backdrop">
+          <div class="overlay-card" style="width:480px; text-align:center;">
+            <h2>⏰ 채용 기간이 마감되었습니다</h2>
+            <p style="font-size:13.5px;">적합한 일자리가 적고 경쟁이 치열해 개인의 노력만으로는 취업이 쉽지 않습니다.</p>
+            <button class="px-btn primary" onclick="Game.startStage(4)">다시 도전하기</button>
+          </div>
+        </div>
+      `);
+      return;
+    }
+    let changed = false;
+    this.jobs.forEach(j => { j.time -= 1 / 60; });
+    const before = this.jobs.length;
+    this.jobs = this.jobs.filter(j => j.time > 0);
+    if (this.jobs.length < before) changed = true;
+    this.spawnTimer++;
+    if (this.jobs.length < 3 && this.spawnTimer > 35) { this.spawnJob(); this.spawnTimer = 0; changed = true; }
+    if (Game.tick % 8 === 0 || changed) { this.updateHUD(); this.renderUI(); }
+  },
+
+  renderUI() {
+    const cards = this.jobs.map(j => `
+      <div class="job-card ${j.match ? 'match' : ''}">
+        <div>
+          <span class="badge-${j.match ? 'clear' : 'todo'}">${j.match ? '★ 내 적성 일치' : '적성 불일치'}</span>
+          <h3 style="margin:8px 0 4px; font-size:15px;">${j.title}</h3>
+          <div style="font-size:12px; color:#5c3a1e;">필요 역량: ${j.skill}</div>
+          <div style="font-size:12px; margin-top:6px;">채용 인원: <b>${j.seats}명</b> · 경쟁 구직자: <b style="color:#c62828;">${j.applicants}명</b></div>
+          <div class="job-timer-bar"><div class="job-timer-fill" style="width:${Math.max(0, (j.time / j.maxTime) * 100)}%;"></div></div>
+        </div>
+        <button class="px-btn ${j.match ? 'green' : ''}" style="width:100%;" onclick="Stage4.apply('${j.uid}')">지원하기</button>
+      </div>
+    `).join('');
+    Game.setUI(`
+      <div class="s4-board">
+        <div class="s4-profile">
+          <span>👤 나의 프로필: 청년 구직자 · 적성 [${this.mySkill}]</span>
+          <span>🎯 목표: 취업 성공 ${this.offers} / ${this.goalOffers}</span>
+        </div>
+        <div class="s4-jobs">${cards}</div>
+        <div class="s4-log"><span>${this.logMsg}</span></div>
+      </div>
+    `);
+  },
+
+  draw() {
+    r(0, 23, PW, 85, '#87ceeb');
+    drawCobble(0, 108, PW, PH - 108, true);
+    p.drawImage(Assets.houses.es, 20, 52);
+    p.drawImage(Assets.houses.es, 388, 52);
+    for (let i = 0; i < 6; i++) {
+      const x = ((i * 85 + Game.tick * 0.45) % (PW + 24)) - 12;
+      drawSpriteChar(x, 240, { shirt: i % 2 ? '#3b82f6' : '#ef4444', walk: Game.tick + i * 9 });
+    }
+    flushPixelBuffer();
+  }
+};
+
+/* ============================================================================
+   10. STAGE 5: 낯선 언어, 낯선 사회 (스페인 이주민 다국어 소통 미션)
+   ============================================================================ */
+const Stage5 = {
+  player: { x: 240, y: 226, speed: 1.7, walk: 0 },
+  npcs: [], helped: 0, talking: null,
+
+  init() {
+    this.player = { x: 240, y: 226, speed: 1.7, walk: 0 };
+    this.helped = 0; this.talking = null;
+    this.npcs = [
+      {
+        id: 1, name: '아미나', country: '🇲🇦 모로코', lang: '아랍어', icon: '🏥',
+        x: 96, y: 114, shirt: '#e53935', done: false,
+        text: 'أين المستشفى؟', pron: '아이나 알무스타슈파?',
+        ko: '병원은 어디에 있나요?',
+        choices: ['병원은 어디에 있나요?', '시장에 가고 싶어요.', '버스는 언제 오나요?'],
+        correct: 0,
+        action: {
+          q: '아미나가 급하게 병원을 찾고 있습니다. 어떻게 도울까요?',
+          opts: ['지도에 병원 그림을 그려 천천히 안내하고 아랍어 통역 핫라인을 알려준다', '스페인어로만 빠르게 설명하고 지나간다'],
+          correct: 0
+        }
+      },
+      {
+        id: 2, name: '안드레이', country: '🇷🇴 루마니아', lang: '루마니아어', icon: '💼',
+        x: 384, y: 114, shirt: '#2563eb', done: false,
+        text: 'Caut un loc de muncă.', pron: '카우트 운 로크 데 문커',
+        ko: '일자리를 찾고 있어요.',
+        choices: ['집을 구하고 있어요.', '일자리를 찾고 있어요.', '친구를 찾고 있어요.'],
+        correct: 1,
+        action: {
+          q: '안드레이가 스페인에서 일자리를 구하려 합니다. 적절한 지원은?',
+          opts: ['지역 이주민 취업지원센터 위치를 안내하고 다국어 안내서를 건넨다', '혼자 구직 사이트를 찾아보라고 한다'],
+          correct: 0
+        }
+      },
+      {
+        id: 3, name: '올레나', country: '🇺🇦 우크라이나', lang: '우크라이나어', icon: '💬',
+        x: 108, y: 204, shirt: '#8e24aa', done: false,
+        text: 'Я не розумію. Допоможіть, будь ласка.', pron: '야 네 로주미유. 도포모짓 부들라스카',
+        ko: '이해하지 못하겠어요. 도와주세요.',
+        choices: ['만나서 반가워요.', '이해하지 못하겠어요. 도와주세요.', '오늘 날씨가 좋네요.'],
+        correct: 1,
+        action: {
+          q: '올레나가 행정 서류를 이해하지 못해 당황하고 있습니다. 어떻게 대응할까요?',
+          opts: ['번역 앱과 그림 카드를 활용해 천천히 다시 설명하고 무료 언어 교실을 연결한다', '목소리를 크게 해서 같은 말을 반복한다'],
+          correct: 0
+        }
+      },
+      {
+        id: 4, name: '웨이', country: '🇨🇳 중국', lang: '중국어', icon: '🚆',
+        x: 372, y: 204, shirt: '#2e7d32', done: false,
+        text: '请问火车站在哪里？', pron: '칭원 훠처잔 짜이 날리?',
+        ko: '기차역은 어디에 있나요?',
+        choices: ['기차역은 어디에 있나요?', '우체국은 어디에 있나요?', '식당을 추천해 주세요.'],
+        correct: 0,
+        action: {
+          q: '웨이가 기차역 방향을 헷갈려 합니다. 가장 따뜻한 안내는?',
+          opts: ['기차 아이콘과 화살표를 보여주고 가까운 역 입구까지 함께 안내한다', '손가락으로 대충 가리키고 가버린다'],
+          correct: 0
+        }
+      },
+      {
+        id: 5, name: '마마두', country: '🇸🇳 세네갈', lang: '프랑스어', icon: '🎒',
+        x: 240, y: 116, shirt: '#ef6c00', done: false,
+        text: "J'ai besoin d'aide pour mon enfant.", pron: '제 브주앙 데드 푸르 몽 낭팡',
+        ko: '제 아이를 위해 도움이 필요해요.',
+        choices: ['제 아이를 위해 도움이 필요해요.', '물 한 잔 주실 수 있나요?', '길을 잃어버렸어요.'],
+        correct: 0,
+        action: {
+          q: '마마두가 자녀의 학교 적응과 돌봄을 걱정하고 있습니다. 어떤 도움을 줄까요?',
+          opts: ['학교 다문화 상담사와 지역 돌봄 프로그램을 연결해 준다', '시간이 지나면 알아서 적응할 거라고 말한다'],
+          correct: 0
+        }
+      }
+    ];
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    Game.setHUD(true, {
+      world: 'ES', worldName: 'SPAIN WORLD', stageTitle: STAGE_INFO[5].title,
+      progress: `다국어 소통 완료: ${this.helped} / ${this.npcs.length}`, showTimer: false
+    });
+  },
+
+  update() {
+    if (this.talking) return;
+    let dx = 0, dy = 0;
+    if (Game.keys['ArrowLeft'] || Game.keys['KeyA']) dx -= 1;
+    if (Game.keys['ArrowRight'] || Game.keys['KeyD']) dx += 1;
+    if (Game.keys['ArrowUp'] || Game.keys['KeyW']) dy -= 1;
+    if (Game.keys['ArrowDown'] || Game.keys['KeyS']) dy += 1;
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      this.player.x = Math.max(20, Math.min(PW - 20, this.player.x + (dx / len) * this.player.speed));
+      this.player.y = Math.max(82, Math.min(PH - 16, this.player.y + (dy / len) * this.player.speed));
+      this.player.walk++;
+    }
+  },
+
+  interact() {
+    if (this.talking) return;
+    for (const npc of this.npcs) {
+      if (Math.hypot(this.player.x - npc.x, this.player.y - npc.y) < 36) { this.openDialog(npc); return; }
+    }
+  },
+
+  onClick(x, y) {
+    if (this.talking) return;
+    for (const npc of this.npcs) {
+      if (Math.hypot(x - npc.x, y - npc.y) < 22) {
+        if (Math.hypot(this.player.x - npc.x, this.player.y - npc.y) < 58) this.openDialog(npc);
+        else Game.showToast(`${npc.name} 가까이로 이동해서 대화하세요!`);
+      }
+    }
+  },
+
+  openDialog(npc) {
+    if (npc.done) { Game.showToast(`${npc.name} (${npc.country}): "정말 고마워요!"`); return; }
+    AudioFX.play('click');
+    this.talking = npc;
+    const btns = npc.choices.map((c, i) => `
+      <button class="px-btn" style="text-align:left;" onclick="Stage5.answerMeaning(${i})">${i + 1}. ${c}</button>
+    `).join('');
+    Game.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:590px;">
+          <div class="dialog-speaker">${npc.country} ${npc.name} · 사용 언어: ${npc.lang} · 상황 힌트 ${npc.icon}</div>
+          <div style="font-size:21px; color:#c43c2b; margin:8px 0 4px;">"${npc.text}"</div>
+          <div style="font-size:13px; color:#5c3a1e; margin-bottom:10px;">발음: <b>${npc.pron}</b></div>
+          <div style="font-size:12.5px; color:#7c421c; margin-bottom:10px;">1단계: 상황 힌트(${npc.icon})와 발음을 참고해 알맞은 한국어 뜻을 선택해 주세요.</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${btns}</div>
+        </div>
+      </div>
+    `);
+  },
+
+  answerMeaning(idx) {
+    const npc = this.talking;
+    if (idx !== npc.correct) {
+      AudioFX.play('fail');
+      Game.showToast(`힌트: 상황 아이콘(${npc.icon})을 떠올리며 다시 선택해 보세요!`);
+      return;
+    }
+    AudioFX.play('pickup');
+    const opts = npc.action.opts.map((o, i) => `
+      <button class="px-btn" style="text-align:left;" onclick="Stage5.answerAction(${i})">${i + 1}. ${o}</button>
+    `).join('');
+    Game.setUI(`
+      <div class="overlay-backdrop">
+        <div class="overlay-card" style="width:590px;">
+          <div class="dialog-speaker">✅ 번역 확인: "${npc.ko}"</div>
+          <p style="font-size:14px; margin:10px 0;">2단계: ${npc.action.q}</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">${opts}</div>
+        </div>
+      </div>
+    `);
+  },
+
+  answerAction(idx) {
+    const npc = this.talking;
+    if (idx !== npc.action.correct) {
+      AudioFX.play('fail');
+      Game.showToast('이주민의 입장에서 배려와 지역사회 지원을 연결하는 선택지를 골라보세요!');
+      return;
+    }
+    npc.done = true; this.helped++; this.talking = null;
+    AudioFX.play('deliver'); Game.setUI('');
+    Game.showToast(`${npc.name} (${npc.lang}): "${npc.ko}" — 따뜻한 도움을 전했습니다!`);
+    this.updateHUD();
+    if (this.helped >= this.npcs.length) {
+      setTimeout(() => Game.completeStage(5, '5개국 이주민과 다국어 소통 완료'), 700);
+    }
+  },
+
+  draw() {
+    drawCobble(0, 23, PW, PH - 23, true);
+    p.drawImage(Assets.houses.es, 18, 28);
+    p.drawImage(Assets.houses.es, 204, 28);
+    p.drawImage(Assets.houses.es, 390, 28);
+    p.drawImage(Assets.trees.olive, 134, 48);
+    p.drawImage(Assets.trees.olive, 314, 48);
+
+    r(220, 146, 40, 26, '#7b8794'); r(224, 150, 32, 18, '#4cc0e0');
+    r(238, 142 + Math.round(Math.sin(Game.tick * 0.15) * 1.5), 4, 12, '#a6ecff');
+
+    this.npcs.forEach(npc => {
+      drawSpriteChar(npc.x, npc.y, { shirt: npc.shirt, happy: npc.done });
+      if (!npc.done) {
+        r(npc.x - 10, npc.y - 26, 20, 12, '#3d2415'); r(npc.x - 9, npc.y - 25, 18, 10, '#fffdf7');
+      }
+    });
+    drawSpriteChar(this.player.x, this.player.y, { shirt: '#f6ad55', walk: this.player.walk });
+
+    flushPixelBuffer();
+    this.npcs.forEach(npc => {
+      hiText(`${npc.name}(${npc.lang})`, npc.x * 2, npc.y * 2 + 28, '#2c1810', 11, 'center', '#fffdf7');
+      if (!npc.done) hiText(npc.icon, npc.x * 2, npc.y * 2 - 36, '#c43c2b', 12, 'center', null);
+      else hiText('♥', npc.x * 2, npc.y * 2 - 32, '#e53935', 16, 'center', null);
+    });
+  }
+};
+
+/* ============================================================================
+   11. STAGE 6: 물이 사라진 마을 (스페인 - 난이도 완화 · 실시간 물 흐름 & 힌트)
+   ============================================================================ */
+// Directions: 0=Up, 1=Right, 2=Down, 3=Left
+const PIPE_BASE = { straight: [1, 3], elbow: [1, 2], tee: [1, 2, 3], cross: [0, 1, 2, 3] };
+function getPipeDirs(type, rot) { return PIPE_BASE[type].map(d => (d + rot) % 4); }
+
+const Stage6 = {
+  level: 1, cols: 4, rows: 4, grid: [],
+  hintCell: null, greenness: 0, cleared: false,
+
+  // 100% Solvable Pre-verified Layouts (each cell has exact solution rot)
+  LEVELS: {
+    1: {
+      cols: 4, rows: 4,
+      // Path: (0,0)R -> (1,0)D -> (1,1)D -> (1,2)R -> (2,2)R -> (3,2)D -> (3,3)R
+      cells: [
+        [{t:'elbow',s:1},{t:'elbow',s:1},{t:'straight',s:0},{t:'elbow',s:2}],
+        [{t:'straight',s:1},{t:'straight',s:1},{t:'elbow',s:0},{t:'straight',s:1}],
+        [{t:'elbow',s:0},{t:'elbow',s:3},{t:'straight',s:0},{t:'elbow',s:1}],
+        [{t:'straight',s:0},{t:'straight',s:0},{t:'elbow',s:3},{t:'elbow',s:3}]
+      ],
+      // Exact verified path coordinates + required orientations
+      path: [
+        [0,0,'straight',0], [1,0,'elbow',1], [1,1,'straight',1],
+        [1,2,'elbow',3], [2,2,'straight',0], [3,2,'elbow',1], [3,3,'elbow',3]
+      ],
+      leaks: []
+    },
+    2: {
+      cols: 5, rows: 4,
+      // Path: (0,0) -> (1,0) -> (1,1) -> (2,1) -> (3,1) -> (3,2) -> (3,3) -> (4,3)
+      path: [
+        [0,0,'straight',0], [1,0,'elbow',1], [1,1,'elbow',3],
+        [2,1,'straight',0], [3,1,'elbow',1], [3,2,'straight',1],
+        [3,3,'elbow',3], [4,3,'straight',0]
+      ],
+      leaks: ['2,1', '3,2']
+    }
+  },
+
+  init() { this.level = 1; this.greenness = 0; this.loadLevel(1); },
+
+  loadLevel(lvl) {
+    this.level = lvl; this.cleared = false; this.hintCell = null;
+    const cfg = this.LEVELS[lvl];
+    this.cols = cfg.cols; this.rows = cfg.rows;
+    this.grid = [];
+    for (let rIdx = 0; rIdx < this.rows; rIdx++) {
+      const row = [];
+      for (let c = 0; c < this.cols; c++) {
+        row.push({ type: ['straight','elbow','tee'][(c + rIdx) % 3], rot: (c + rIdx) % 4, solRot: null, onPath: false, leaking: false, filled: false });
+      }
+      this.grid.push(row);
+    }
+    // Place guaranteed solution path and scramble only 4-5 tiles gently
+    cfg.path.forEach(([c, rIdx, type, solRot], i) => {
+      const cell = this.grid[rIdx][c];
+      cell.type = type; cell.solRot = solRot; cell.onPath = true;
+      cell.leaking = cfg.leaks.includes(`${c},${rIdx}`);
+      // Scramble most path tiles by 1 or 2 turns
+      cell.rot = (solRot + ((i % 2 === 0) ? 1 : 2)) % 4;
+    });
+    this.recalcWater();
+    this.updateHUD();
+  },
+
+  updateHUD() {
+    Game.setHUD(true, {
+      world: 'ES', worldName: 'SPAIN WORLD', stageTitle: STAGE_INFO[6].title,
+      progress: `퍼즐 단계: ${this.level} / 2 (${this.level === 1 ? '4×4 초급' : '5×4 수리 단계'})`,
+      showTimer: false
+    });
+  },
+
+  getTileRect(c, rIdx) {
+    const size = 40;
+    const startX = Math.floor((PW - this.cols * size) / 2);
+    const startY = 52;
+    return { x: startX + c * size, y: startY + rIdx * size, size };
+  },
+
+  recalcWater() {
+    for (let rIdx = 0; rIdx < this.rows; rIdx++)
+      for (let c = 0; c < this.cols; c++) this.grid[rIdx][c].filled = false;
+
+    const start = this.grid[0][0];
+    if (!getPipeDirs(start.type, start.rot).includes(3)) return false;
+
+    const visited = new Set();
+    const queue = [{ c: 0, r: 0 }];
+    const dCol = [0, 1, 0, -1], dRow = [-1, 0, 1, 0], opp = [2, 3, 0, 1];
+    let reachedGoal = false;
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      const key = `${cur.c},${cur.r}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+
+      const cell = this.grid[cur.r][cur.c];
+      cell.filled = true;
+      if (cell.leaking) continue; // Water stops at broken pipe
+
+      const dirs = getPipeDirs(cell.type, cell.rot);
+      if (cur.c === this.cols - 1 && cur.r === this.rows - 1 && dirs.includes(1)) reachedGoal = true;
+      for (const d of dirs) {
+        const nc = cur.c + dCol[d], nr = cur.r + dRow[d];
+        if (nc >= 0 && nc < this.cols && nr >= 0 && nr < this.rows) {
+          if (getPipeDirs(this.grid[nr][nc].type, this.grid[nr][nc].rot).includes(opp[d])) {
+            queue.push({ c: nc, r: nr });
+          }
+        }
+      }
+    }
+    return reachedGoal;
+  },
+
+  onClick(x, y) {
+    if (this.cleared) return;
+    for (let rIdx = 0; rIdx < this.rows; rIdx++) {
+      for (let c = 0; c < this.cols; c++) {
+        const rect = this.getTileRect(c, rIdx);
+        if (x >= rect.x && x <= rect.x + rect.size && y >= rect.y && y <= rect.y + rect.size) {
+          const cell = this.grid[rIdx][c];
+          this.hintCell = null;
+          if (cell.leaking) {
+            cell.leaking = false; AudioFX.play('pickup');
+            Game.showToast('🔧 파손된 파이프를 새 파이프로 수리했습니다!');
+          } else {
+            cell.rot = (cell.rot + 1) % 4; AudioFX.play('rotate');
+          }
+          const ok = this.recalcWater();
+          if (ok) {
+            this.cleared = true; AudioFX.play('water');
+            if (this.level === 1) {
+              this.greenness = 0.5;
+              Game.showToast('💧 1단계 물길 연결 성공! 2단계로 이동합니다.');
+              setTimeout(() => { this.loadLevel(2); this.renderUI(); }, 1000);
+            } else {
+              this.greenness = 1;
+              Game.showToast('✨ 마을 분수에 맑은 물이 가득 찼습니다!');
+              setTimeout(() => Game.completeStage(6, '마을 물 공급 시설 2단계 복구 완료'), 950);
+            }
+          }
+          return;
+        }
+      }
+    }
+  },
+
+  showHint() {
+    AudioFX.play('click');
+    for (let rIdx = 0; rIdx < this.rows; rIdx++) {
+      for (let c = 0; c < this.cols; c++) {
+        const cell = this.grid[rIdx][c];
+        if (!cell.onPath) continue;
+        const rotMatch = cell.type === 'straight' ? (cell.rot % 2 === cell.solRot % 2) : (cell.rot === cell.solRot);
+        if (cell.leaking || !rotMatch) {
+          this.hintCell = { c, r: rIdx };
+          Game.showToast(cell.leaking ? '💡 노란색으로 반짝이는 파손 파이프를 클릭해 수리하세요!' : '💡 노란색으로 반짝이는 파이프를 클릭해 방향을 맞춰보세요!');
+          return;
+        }
+      }
+    }
+  },
+
+  renderUI() {
+    Game.setUI(`
+      <div class="s6-controls">
+        <span>💧 클릭하면 즉시 <b>수리</b> 또는 <b>90° 회전</b> · 연결된 구간에 실시간으로 물이 흐릅니다!</span>
+        <button class="px-btn sm primary" onclick="Stage6.showHint()">💡 힌트 보기</button>
+      </div>
+    `);
+  },
+
+  draw() {
+    drawGrassField(0, 23, PW, PH - 23, this.greenness >= 1 ? 'lush' : (this.greenness > 0 ? 'warm' : 'dry'));
+    p.drawImage(Assets.trees.olive, 22, 162);
+    p.drawImage(Assets.trees.olive, 424, 52);
+
+    const first = this.getTileRect(0, 0);
+    r(first.x - 44, first.y + 13, 44, 14, '#1e3a5f');
+    r(first.x - 42, first.y + 15, 42, 10, '#38bdf8');
+
+    const last = this.getTileRect(this.cols - 1, this.rows - 1);
+    r(last.x + last.size, last.y + 6, 48, 28, '#5c3116');
+    r(last.x + last.size + 4, last.y + 10, 40, 20, this.cleared ? '#38bdf8' : '#b8c2cc');
+
+    const flowPulse = Math.floor(Game.tick / 8) % 2 === 0 ? '#38bdf8' : '#60d5ff';
+
+    for (let rIdx = 0; rIdx < this.rows; rIdx++) {
+      for (let c = 0; c < this.cols; c++) {
+        const rect = this.getTileRect(c, rIdx);
+        const cell = this.grid[rIdx][c];
+        const isHint = this.hintCell && this.hintCell.c === c && this.hintCell.r === rIdx;
+
+        r(rect.x + 1, rect.y + 1, rect.size - 2, rect.size - 2, isHint ? '#facc15' : '#5c3116');
+        r(rect.x + 2, rect.y + 2, rect.size - 4, rect.size - 4, isHint ? '#fef9c3' : '#fae8c8');
+
+        const cx = rect.x + rect.size / 2;
+        const cy = rect.y + rect.size / 2;
+        const dirs = getPipeDirs(cell.type, cell.rot);
+        const pCol = cell.filled ? flowPulse : '#64748b';
+        const pOut = cell.filled ? '#1e3a5f' : '#334155';
+
+        r(cx - 6, cy - 6, 12, 12, pOut); r(cx - 5, cy - 5, 10, 10, pCol);
+        dirs.forEach(d => {
+          if (d === 0) { r(cx - 6, rect.y + 2, 12, rect.size / 2 - 2, pOut); r(cx - 5, rect.y + 2, 10, rect.size / 2 - 2, pCol); }
+          if (d === 1) { r(cx, cy - 6, rect.size / 2 - 2, 12, pOut); r(cx, cy - 5, rect.size / 2 - 2, 10, pCol); }
+          if (d === 2) { r(cx - 6, cy, 12, rect.size / 2 - 2, pOut); r(cx - 5, cy, 10, rect.size / 2 - 2, pCol); }
+          if (d === 3) { r(rect.x + 2, cy - 6, rect.size / 2 - 2, 12, pOut); r(rect.x + 2, cy - 5, rect.size / 2 - 2, 10, pCol); }
+        });
+
+        if (cell.leaking) {
+          r(cx - 5, cy - 5, 10, 10, '#c62828');
+          r(cx - 1, cy - 3, 2, 4, '#fff'); r(cx - 1, cy + 2, 2, 1, '#fff');
+          // Animated leaking water droplets
+          const dy = (Game.tick % 16) >> 1;
+          r(cx - 3, cy + 5 + dy, 2, 2, '#38bdf8');
+        }
+      }
+    }
+
+    flushPixelBuffer();
+    hiText('수도관', (first.x - 22) * 2, (first.y + 8) * 2, '#1e3a5f', 13, 'center', '#fff');
+    hiText('마을 분수', (last.x + last.size + 24) * 2, (last.y + 22) * 2, '#2c1810', 12, 'center', '#fff');
+  }
+};
+
+window.onload = function () { Game.init(); };
+</script>
+</body>
+</html>
